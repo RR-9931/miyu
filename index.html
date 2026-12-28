@@ -170,7 +170,6 @@ nav button.on{color:var(--c)}nav button.on i{filter:none;opacity:1}
       <button class="btn main full" id="exp">备份全部照片</button>
       <button class="btn full" id="imp">从备份还原</button>
     </div>
-    <div class="card"><button class="btn full" id="home" style="margin:0">🏠 回总入口</button></div>
   </section>
 </div>
 <nav>
@@ -405,7 +404,6 @@ $("#fImp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const B=$("
 const mb=n=>n<1e6?Math.max(n?1:0,Math.round(n/1e3))+" KB":(n/1e6).toFixed(1)+" MB";
 function drawSet(){$("#sN").textContent=IDX.size+" 天";$("#sZ").textContent=mb([...IDX.values()].reduce((a,v)=>a+v.size,0));const b=+LS.get("miyu-bk");$("#sB").textContent=b?iso(new Date(b)):"还没备份过";drawSync()}
 $("#ibk").onclick=()=>{$("#bubk").hidden=!$("#bubk").hidden};
-$("#home").onclick=async()=>{await saveText();location.href="../"};
 
 /* ---- 云端同步（共用事后诸葛亮的 Supabase 项目和登入） ----
    没有「待上传清单」：每次拿云端全部的时间戳来比，哪边的栏位新就往哪边搬，中断了下次会自己补。
