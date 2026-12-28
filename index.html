@@ -55,6 +55,7 @@ textarea::placeholder{color:var(--ink2);font-weight:400}
 .dy s{text-decoration:none;position:absolute;right:2px;bottom:1px;font-size:11px}
 .vo{display:flex;align-items:center;gap:8px;margin-top:10px}.vo .btn{flex:1}.vo p{flex:1;margin:0;font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}.vo p.bad{color:var(--warn)}
 .rec{width:12px;height:12px;border-radius:50%;background:#E0263C;flex:none;animation:bl 1.2s infinite}@keyframes bl{50%{opacity:.25}}
+body.veil *{visibility:hidden!important}
 body.locked .wrap,body.locked nav,body.locked #toast,body.locked #play,body.locked #view,body.locked #sheet{visibility:hidden}
 #lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(20px + env(safe-area-inset-top,0px)) 24px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto;text-align:center}
 #lock b{font-size:21px}#lock .big{font-size:44px;line-height:1}
@@ -63,6 +64,7 @@ body.locked .wrap,body.locked nav,body.locked #toast,body.locked #play,body.lock
 #lkP{display:grid;grid-template-columns:repeat(3,72px);gap:14px 20px}#lkP button{width:72px;height:72px;border:0;border-radius:50%;background:var(--paper);box-shadow:0 2px 10px var(--shade);font-size:27px;font-weight:600}
 #lkP button:active{background:var(--c);color:var(--on)}#lkP .fn{background:none;box-shadow:none;font-size:14px;color:var(--ink2)}
 #lock.shake #lkD{animation:shk .35s}@keyframes shk{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.altb{background:color-mix(in srgb,var(--warn) 12%,transparent);border-radius:16px;padding:12px 14px;margin:8px 0}.altb b{font-size:14px}.altb p{margin:6px 0 0;font-size:14px;line-height:1.7;white-space:pre-line;-webkit-line-clamp:6}.altb div{display:flex;gap:8px;margin-top:10px}.altb .btn{flex:1;padding:8px 4px;font-size:14px;min-height:44px;background:var(--paper)}
 .strip{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:2px}.strip button{flex:none;width:64px;height:64px;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--bg)}.strip img{width:100%;height:100%;object-fit:cover;display:block}
 .seg3{display:grid;grid-template-columns:1fr 1fr 1fr}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:700;font-size:15px}
@@ -150,6 +152,7 @@ nav button.on{color:var(--c)}nav button.on i{filter:none;opacity:1}
       <button class="pic" id="pic" aria-label="选照片"><img id="img" alt="" hidden><span class="empty" id="emp"><i>📷</i><b>放一张今天的照片</b><small>没照片就切去「日记」写</small></span></button>
       <div class="strip" id="strip" hidden></div>
       <textarea id="txt" maxlength="20000" rows="2" placeholder="一句话，写给以后的自己" aria-label="这一天的一句话"></textarea>
+      <div id="alt"></div>
       <div class="under"><span id="saved"></span><span id="cnt"></span></div>
       <div class="vo" id="vo"></div>
       <div class="moods" id="moods" role="group" aria-label="今天的心情"></div>
@@ -212,6 +215,7 @@ nav button.on{color:var(--c)}nav button.on i{filter:none;opacity:1}
       <button class="btn main full" id="exp">备份全部照片</button>
       <button class="btn full" id="imp">从备份还原</button>
     </div>
+    <div class="card"><h2>🗑️ 回收站</h2><p class="st0" id="binS"></p><button class="btn full" id="binO">打开回收站</button></div>
     <div class="card">
       <h2>🌓 外观</h2>
       <div class="seg seg3" id="thm" role="group" aria-label="外观" style="margin:0"><button data-t="">跟手机</button><button data-t="light">浅色</button><button data-t="dark">深色</button></div>
@@ -219,9 +223,9 @@ nav button.on{color:var(--c)}nav button.on i{filter:none;opacity:1}
     </div>
     <div class="card">
       <h2>🔒 密码锁<button class="ib" id="ilk" aria-label="说明">i</button></h2>
-      <p class="bub" id="bulk" hidden>跟事后诸葛亮共用一组密码，只在那边设定、更换或关掉，这里会自动跟着变（其他设备要连上网同步一次）。切走或锁屏就马上上锁；拍照、选照片时不会锁。这是挡人偷看的锁，不是加密：懂电脑的人拿到你解锁的手机，还是有办法挖出资料。</p>
+      <p class="bub" id="bulk" hidden>跟事后诸葛亮共用一组密码，只在那边设定、更换或关掉，这里会自动跟着变（其他设备要连上网同步一次）。离开 3 分钟内回来不用再输，超过就上锁；在诸葛亮解开过，3 分钟内也不用输。指纹每台设备各自开一次，两个 app 共用。这是挡人偷看的锁，不是加密：懂电脑的人拿到你解锁的手机，还是有办法挖出资料。</p>
       <p id="lkS" style="margin:0;font-size:14px;font-weight:600;line-height:1.6"></p>
-      <a class="btn full" href="../DecisionMaker/#backup">去事后诸葛亮设定 / 换密码</a><button class="btn full" id="lkNow">现在就上锁</button>
+      <a class="btn full" href="../DecisionMaker/#backup">去事后诸葛亮设定 / 换密码</a><button class="btn main full" id="lkBio" hidden></button><p class="st0" id="lkBm" role="status" style="color:var(--warn);margin-top:6px"></p><button class="btn full" id="lkNow">现在就上锁</button>
     </div>
   </section>
 </div>
@@ -262,35 +266,51 @@ async function rd(f){const b=await db();return new Promise((ok,no)=>{const q=f(b
 const getDay=d=>rd(s=>s.get(d));
 /* 在同一个 transaction 里读了再写，存字和存照片不会互相盖掉 */
 async function change(d,fn){const b=await db();return new Promise((ok,no)=>{const t=b.transaction("days","readwrite"),s=t.objectStore("days"),q=s.get(d);let out;
-  q.onsuccess=()=>{out=fn(q.result);if(out===undefined)return;if(out===null)s.delete(d);else s.put(out)};
+  q.onsuccess=()=>{out=fn(q.result,x=>s.put(x));if(out===undefined)return;if(out===null)s.delete(d);else s.put(out)};
   t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(t.error||new Error("存不进去"))})}
 /* 每一天的照片 / 文字 / 心情各有自己的时间（pAt / tAt / mAt），同步时分开比新旧。
    删掉的日子留一笔空的，别的设备才知道是删了，不是没同步到。旧资料只有 at，这里补上。 */
-const blank=d=>({d,text:"",tAt:0,mood:"",mAt:0,img:null,thumb:null,pAt:0,more:[],gone:[],xAt:0,at:0});
-const norm=(r,d)=>{if(!r)return blank(d);const a=r.at||0;return{d:r.d,text:r.text||"",tAt:r.tAt!=null?r.tAt:r.text?a:0,mood:r.mood||"",mAt:r.mAt!=null?r.mAt:r.mood?a:0,img:r.img||null,thumb:r.thumb||null,pAt:r.pAt!=null?r.pAt:r.img?a:0,more:(r.more||[]).slice(),gone:(r.gone||[]).slice(),xAt:r.xAt||0,at:a}};
-const isEmpty=r=>!r||!(r.text||r.img||r.mood||r.more&&r.more.length);
-const setAt=r=>{r.at=Math.max(r.tAt,r.mAt,r.pAt,r.xAt);return r};
+const blank=d=>({d,text:"",tAt:0,mood:"",mAt:0,img:null,thumb:null,pAt:0,more:[],gone:[],xAt:0,alt:"",aAt:0,sT:0,at:0});
+const norm=(r,d)=>{if(!r)return blank(d);const n=norm0(r);n.sT=r.sT!=null?r.sT:n.tAt<=B0?n.tAt:0;return n};
+const norm0=r=>{const a=r.at||0;return{d:r.d,text:r.text||"",tAt:r.tAt!=null?r.tAt:r.text?a:0,mood:r.mood||"",mAt:r.mAt!=null?r.mAt:r.mood?a:0,img:r.img||null,thumb:r.thumb||null,pAt:r.pAt!=null?r.pAt:r.img?a:0,more:(r.more||[]).slice(),gone:(r.gone||[]).slice(),xAt:r.xAt||0,alt:r.alt||"",aAt:r.aAt||0,sT:0,at:a}};
+const isEmpty=r=>!r||!(r.text||r.img||r.mood||r.alt||r.more&&r.more.length);
+const setAt=r=>{r.at=Math.max(r.tAt,r.mAt,r.pAt,r.xAt,r.aAt);return r};
+/* 同一天的字两台设备都改过：新的留在 text，另一份放 alt，等他自己挑。
+   sT = 上次跟云端对过的 tAt，比它新就是「之后又改过」；更新前的旧资料没有 sT，用更新当时的同步时间来估。 */
+if(LS.get("miyu-b0")==null)LS.set("miyu-b0",LS.get("miyu-synced")||"0");
+const B0=+LS.get("miyu-b0")||0,baseT=r=>r.sT||0;
+function addAlt(n,t,at){t=t.trim();if(!t||n.text.includes(t)||n.alt.includes(t))return;n.alt=n.alt?n.alt+"\n\n"+t:t;n.aAt=Math.max(at,n.aAt+1)}
+/* 回收站：删掉的照片、文字、胶囊在这台设备留 30 天（key 是 bin_…，不同步；别台同步到「删除」时也会各自留一份） */
+const isBin=k=>/^bin_[a-z0-9]+$/.test(k),BIN_MS=30*864e5;
+const pics=r=>[...(r.img?[{img:r.img,thumb:r.thumb}]:[]),...r.more.map(x=>({img:x.img,thumb:x.thumb}))];
+function toBin(put,b,a,txt){const left=pics(a).map(x=>x.img.size),lost=pics(b).filter(x=>{const i=left.indexOf(x.img.size);if(i>=0){left.splice(i,1);return false}return true}),t=txt&&b.text&&!a.text?b.text:"",al=txt&&b.alt&&!a.alt?b.alt:"";
+  if(!lost.length&&!t&&!al)return;const x={d:"bin_"+newKey(),day:b.d,del:Date.now(),text:[t,al].filter(Boolean).join("\n\n"),mood:txt&&!a.mood?b.mood:"",pics:lost};put(x);binIdx(x)}
+const binIdx=x=>BIN.set(x.d,{d:x.d,day:x.day,del:x.del,text:x.text,mood:x.mood,n:(x.pics||[]).length,thumb:x.pics&&x.pics[0]?x.pics[0].thumb:null,cap:x.cap?{title:x.cap.title}:null,size:(x.pics||[]).reduce((s,p)=>s+p.img.size+p.thumb.size,0)});
+const binDel=async id=>{await change(id,()=>null);BIN.delete(id)};
 /* 封面（img）以外的照片放 more：[{k,img,thumb}]，k 是永远不变的编号；删掉的编号记在 gone，同步时两边取联集再扣掉 gone，所以两台设备同时加照片都会留。 */
 const MAXP=9,newKey=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const byK=(a,b)=>a.k<b.k?-1:1;
 function promote(n,t){if(!n.img&&n.more.length){const m=n.more.shift();n.gone.push(m.k);n.img=m.img;n.thumb=m.thumb;n.pAt=t;n.xAt=t}return n}
 /* META 是全部（包括删掉的），IDX 只有看得到的；都不放大图 */
-let IDX=new Map(),META=new Map(),CAPS=new Map(); /* CAPS：时间胶囊，跟日子放在同一个 store，key 是 cap_… */
-const slim=r=>({d:r.d,text:r.text,mood:r.mood,thumb:r.thumb,has:!!r.img,size:[r,...r.more].reduce((a,x)=>a+(x.img?x.img.size:0)+(x.thumb?x.thumb.size:0),0),more:r.more.map(x=>({k:x.k,thumb:x.thumb})),gone:r.gone,at:r.at,tAt:r.tAt,mAt:r.mAt,pAt:r.pAt});
+let IDX=new Map(),META=new Map(),CAPS=new Map(),BIN=new Map(); /* CAPS：时间胶囊，跟日子放在同一个 store，key 是 cap_… */
+const slim=r=>({d:r.d,text:r.text,mood:r.mood,thumb:r.thumb,has:!!r.img,size:[r,...r.more].reduce((a,x)=>a+(x.img?x.img.size:0)+(x.thumb?x.thumb.size:0),0),more:r.more.map(x=>({k:x.k,thumb:x.thumb})),gone:r.gone,alt:r.alt,aAt:r.aAt,sT:r.sT,at:r.at,tAt:r.tAt,mAt:r.mAt,pAt:r.pAt});
 function setIdx(x){const r=norm(x),v=slim(r);META.set(r.d,v);if(isEmpty(r))IDX.delete(r.d);else IDX.set(r.d,v)}
-async function loadIdx(){const b=await db();IDX=new Map();META=new Map();CAPS=new Map();await new Promise((ok,no)=>{const q=b.transaction("days").objectStore("days").openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok();if(validDay(c.key))setIdx(c.value);else if(isCap(c.key))CAPS.set(c.key,c.value);c.continue()};q.onerror=()=>no(q.error)});summary()}
-async function patch(d,o){const r=await change(d,old=>{const n=norm(old,d),t=Math.max(Date.now(),n.at+1);let ch=false;
-    if(o.text!==undefined&&o.text!==n.text){n.text=o.text;n.tAt=t;ch=true}
+async function loadIdx(){const b=await db();IDX=new Map();META=new Map();CAPS=new Map();BIN=new Map();const old=[];await new Promise((ok,no)=>{const q=b.transaction("days").objectStore("days").openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok();if(validDay(c.key))setIdx(c.value);else if(isCap(c.key))CAPS.set(c.key,c.value);else if(isBin(c.key)){if(Date.now()-c.value.del>BIN_MS)old.push(c.key);else binIdx(c.value)}c.continue()};q.onerror=()=>no(q.error)});summary();for(const k of old)await binDel(k)}
+/* o.base：打字时画面上那份文字的 tAt。存的时候发现底下已经被同步换过，就把被盖掉的那份留进 alt */
+async function patch(d,o){const r=await change(d,(old,put)=>{const n=norm(old,d),b4=norm(old,d),t=Math.max(Date.now(),n.at+1);let ch=false;
+    if(o.text!==undefined&&o.text!==n.text){const lost=o.base!=null&&o.base!==n.tAt?n.text:"";n.text=o.text;if(lost)addAlt(n,lost,t);n.tAt=t;ch=true}
     if(o.mood!==undefined&&o.mood!==n.mood){n.mood=o.mood;n.mAt=t;ch=true}
     if(o.img!==undefined&&(o.img||n.img)){n.img=o.img;n.thumb=o.thumb||null;n.pAt=t;ch=true}
     if(o.wipe&&n.more.length){n.gone.push(...n.more.map(x=>x.k));n.more=[];n.xAt=t;ch=true}
+    if(o.wipe&&n.alt){n.alt="";n.aAt=t;ch=true}
+    if(o.wipe)toBin(put,b4,n,true);
     return ch?setAt(n):undefined});
-  if(r)saved(r,!!o.img)}
+  if(r)saved(r,!!o.img);return r}
 function saved(r,pic){setIdx(r);if(pic)LS.set("miyu-dirty",String((+LS.get("miyu-dirty")||0)+1));summary();gdMark();kick()}
 const stamp=n=>Math.max(Date.now(),n.at+1);
 async function addPic(d,o){let full=false;const r=await change(d,old=>{const n=norm(old,d),t=stamp(n);if(!n.img&&!n.more.length){n.img=o.img;n.thumb=o.thumb;n.pAt=t}else if(n.more.length+1>=MAXP){full=true;return undefined}else{n.more.push({k:newKey(),img:o.img,thumb:o.thumb});n.more.sort(byK);n.xAt=t}return setAt(n)});if(r)saved(r,true);return !full}
 /* k = null 是封面 */
-async function delPic(d,k){const r=await change(d,old=>{const n=norm(old,d),t=stamp(n);if(k==null){n.img=n.thumb=null;n.pAt=t;promote(n,t)}else{n.more=n.more.filter(x=>x.k!==k);n.gone.push(k);n.xAt=t}return setAt(n)});if(r)saved(r)}
+async function delPic(d,k){const r=await change(d,(old,put)=>{const n=norm(old,d),b4=norm(old,d),t=stamp(n);if(k==null){n.img=n.thumb=null;n.pAt=t;promote(n,t)}else{n.more=n.more.filter(x=>x.k!==k);n.gone.push(k);n.xAt=t}toBin(put,b4,n,false);return setAt(n)});if(r)saved(r)}
 async function setCover(d,k){const r=await change(d,old=>{const n=norm(old,d),t=stamp(n),m=n.more.find(x=>x.k===k);if(!m)return undefined;n.more=n.more.filter(x=>x!==m);n.gone.push(k);if(n.img)n.more.push({k:newKey(),img:n.img,thumb:n.thumb});n.more.sort(byK);n.img=m.img;n.thumb=m.thumb;n.pAt=n.xAt=t;return setAt(n)});if(r)saved(r)}
 const today=()=>iso(new Date());
 function streak(){let d=today(),n=0;if(!IDX.has(d))d=add(d,-1);while(IDX.has(d)){n++;d=add(d,-1)}return n}
@@ -310,13 +330,13 @@ async function shrink(f){const im=await decode(f),w=im.naturalWidth||im.width,h=
   const th=await thumbOf(c,c.width,c.height);if(im.close)im.close();return{img:await jpg(c,.85),thumb:th}}
 
 /* ---- 每天 ---- */
-let curPic=0,cur=today(),lastToday=cur,seq=0,txtT=null,pendT=null;
-async function saveText(){if(!pendT)return;const p=pendT;pendT=null;clearTimeout(txtT);try{await patch(p.d,{text:p.v.trim()});if(p.d===cur){$("#saved").textContent="已存 ✓";$("#del").hidden=!IDX.has(cur);$("#card").hidden=!(p.v.trim()||!$("#img").hidden)}}catch(e){pendT=pendT||p;toast("没存进去："+(e&&e.message||e),6000)}}
+let curT=0,curPic=0,cur=today(),lastToday=cur,seq=0,txtT=null,pendT=null;
+async function saveText(){if(!pendT)return;const p=pendT;pendT=null;clearTimeout(txtT);try{const w=await patch(p.d,{text:p.v.trim(),base:p.b});if(w){if(p.d===cur){curT=w.tAt;if(w.alt)altDraw(w)}if(pendT&&pendT.d===p.d)pendT.b=w.tAt}if(p.d===cur){$("#saved").textContent="已存 ✓";$("#del").hidden=!IDX.has(cur);$("#card").hidden=!(p.v.trim()||!$("#img").hidden)}}catch(e){pendT=pendT||p;toast("没存进去："+(e&&e.message||e),6000)}}
 async function showDay(d){await saveText();cur=d;const my=++seq,r=await getDay(d);if(my!==seq)return;flush();
   const t=today(),x=D(d),n=Math.round((D(t)-x)/864e5);
   $("#dT").textContent=`${x.getMonth()+1}月${x.getDate()}日`;$("#dS").textContent=`${x.getFullYear()} · 星期${WK[x.getDay()]}${n===0?" · 今天":n===1?" · 昨天":""}`;
   $("#next").disabled=d>=t;$("#saved").textContent="";
-  const gone=isEmpty(r);if(!gone)curPic=norm(r).pAt;else curPic=0;const has=!!(r&&r.img);$("#img").hidden=!has;$("#emp").hidden=has;if(has){$("#img").src=url(r.img);$("#img").alt=(r.text||d)+" 的照片"}else $("#img").removeAttribute("src");
+  const gone=isEmpty(r);curT=norm(r,d).tAt;altDraw(norm(r,d));if(!gone)curPic=norm(r).pAt;else curPic=0;const has=!!(r&&r.img);$("#img").hidden=!has;$("#emp").hidden=has;if(has){$("#img").src=url(r.img);$("#img").alt=(r.text||d)+" 的照片"}else $("#img").removeAttribute("src");
   drawStrip(r);
   $("#emp b").textContent=n===0?"放一张今天的照片":"补一张那天的照片";
   $("#txt").value=r&&r.text||"";mode(has?"photo":r&&r.text?"diary":LS.get("miyu-mode")==="diary"?"diary":"photo");$("#del").hidden=gone;$("#card").hidden=!(has||r&&r.text);paintMood(r&&r.mood||"");
@@ -334,8 +354,9 @@ function count(){const t=$("#txt"),n=t.value.length;$("#cnt").textContent=n>1900
 function mode(k){$("#dayC").classList.toggle("diary",k==="diary");document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===k)));$("#txt").placeholder=k==="diary"?"今天发生了什么？想到哪写到哪，不用放照片":"一句话，写给以后的自己";count()}
 $("#seg").onclick=e=>{const b=e.target.closest("button");if(b){LS.set("miyu-mode",b.dataset.k);mode(b.dataset.k)}};
 function bkWarn(){const n=+LS.get("miyu-dirty")||0,last=+LS.get("miyu-bk")||0,b=$("#bkWarn");const need=!syncFresh()&&!(SET.gas&&Date.now()-(+LS.get("miyu-gdat")||0)<7*864e5)&&(n>=30||(n>=7&&last&&Date.now()-last>30*864e5));b.hidden=!need;b.textContent=`⚠️ 有 ${n} 张照片还没备份，点这里去存一份`}
-$("#txt").oninput=()=>{count();$("#saved").textContent="…";pendT={d:cur,v:$("#txt").value};clearTimeout(txtT);txtT=setTimeout(saveText,600)};
-$("#txt").onblur=saveText;
+$("#txt").oninput=()=>{count();$("#saved").textContent="…";pendT={d:cur,v:$("#txt").value,b:curT};clearTimeout(txtT);txtT=setTimeout(saveText,600)};
+/* 打字时同步进来的新内容，等他离开输入框再换上去 */
+$("#txt").onblur=async()=>{await saveText();const v=META.get(cur);if(v&&!pendT&&view==="day"&&v.tAt!==curT)showDay(cur)};
 $("#prev").onclick=()=>showDay(add(cur,-1));$("#next").onclick=()=>{if(cur<today())showDay(add(cur,1))};
 function drawStrip(r){const m=norm(r,cur).more,b=$("#strip");b.hidden=!m.length;b.innerHTML=m.map((x,i)=>`<button data-i="${i+1}" aria-label="第 ${i+2} 张照片"><img src="${url(x.thumb)}" alt=""></button>`).join("");const h=!!(r&&r.img);$("#cam").textContent=h?"📷 再拍一张":"📷 拍照";$("#gal").textContent=h?"🖼️ 再加几张":"🖼️ 从相册选"}
 $("#strip").onclick=e=>{const b=e.target.closest("button");if(b)viewer(+b.dataset.i)};
@@ -349,9 +370,15 @@ async function viewer(i){const d=cur,r=norm(await getDay(d),d),l=[...(r.img?[{k:
 function vwDraw(){const{l,i,u}=vw;$("#vwI").src=u[i];$("#vwI").alt=`第 ${i+1} 张照片`;$("#vwN").textContent=l.length>1?`${i+1} / ${l.length}`:"";$("#vwL").hidden=i===0;$("#vwR").hidden=i===l.length-1;$("#vwC").hidden=l[i].k==null}
 $("#vwX").onclick=ovClose;$("#vwL").onclick=()=>{vw.i--;vwDraw()};$("#vwR").onclick=()=>{vw.i++;vwDraw()};
 $("#vwC").onclick=async()=>{const v=vw;await setCover(v.d,v.l[v.i].k);toast("换好封面了");await showDay(v.d);viewer(0)};
-$("#vwD").onclick=async()=>{if(!confirm("删掉这张照片？找不回来。"))return;const v=vw;await delPic(v.d,v.l[v.i].k);await showDay(v.d);viewer(Math.max(0,v.i-1))};
+$("#vwD").onclick=async()=>{if(!confirm("删掉这张照片？30 天内可以从回收站救回来。"))return;const v=vw;await delPic(v.d,v.l[v.i].k);await showDay(v.d);viewer(Math.max(0,v.i-1))};
 addEventListener("keydown",e=>{if(ovNow&&e.key==="Escape")ovClose()});
-let pickFor=null;const pick=i=>{pickFor=cur;grace();$(i).value="";$(i).click()};
+/* 两份日记，挑一份 */
+function altDraw(r){$("#alt").innerHTML=r.alt?`<div class="altb"><b>⚠️ 这天在另一台设备也写过，另一份是：</b><p class="clip">${esc(r.alt)}</p><div><button class="btn" data-al="join">合在一起</button><button class="btn" data-al="swap">换成这份</button><button class="btn" data-al="drop">不要这份</button></div></div>`:""}
+$("#alt").onclick=async e=>{const b=e.target.closest("[data-al]");if(!b)return;const a=b.dataset.al,d=cur;await saveText();
+  const r=await change(d,(old,put)=>{const n=norm(old,d);if(!n.alt)return undefined;const t=stamp(n),bin=x=>{if(!x)return;const y={d:"bin_"+newKey(),day:d,del:Date.now(),text:x,mood:"",pics:[]};put(y);binIdx(y)};
+    if(a==="join"){n.text=(n.text?n.text+"\n\n":"")+n.alt;n.tAt=t}else if(a==="swap"){bin(n.text);n.text=n.alt;n.tAt=t}else bin(n.alt);n.alt="";n.aAt=t;return setAt(n)});
+  if(r){saved(r);toast(a==="join"?"合好了，自己顺一顺":"好了，不要的那份在回收站")}showDay(d)};
+let pickFor=null;const pick=i=>{pickFor=cur;$(i).value="";$(i).click()};
 $("#cam").onclick=()=>pick("#fCam");$("#gal").onclick=()=>pick("#fGal");$("#pic").onclick=()=>$("#img").hidden?pick("#fGal"):viewer(0);
 const gotFile=e=>{const f=[...e.target.files];if(f.length)savePics(f,pickFor||cur)};
 async function savePics(fs,d){let ok=0,full=false,bad="";await saveText();
@@ -361,7 +388,7 @@ async function savePics(fs,d){let ok=0,full=false,bad="";await saveText();
   if(ok&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   toast(bad||(full?`一天最多 ${MAXP} 张${ok?`，存了 ${ok} 张`:""}`:"存好了 ✓"),bad||full?6500:2600);if(ok&&d===cur)showDay(d)}
 $("#fCam").onchange=$("#fGal").onchange=gotFile;
-$("#del").onclick=async()=>{if(!confirm(LS.get("miyu-sync")?"删除这一天？其他设备也会一起删掉，找不回来。":"删除这一天的照片和文字？删了找不回来。"))return;pendT=null;clearTimeout(txtT);await patch(cur,{text:"",mood:"",img:null,wipe:true});toast("删掉了");showDay(cur)};
+$("#del").onclick=async()=>{if(!confirm(LS.get("miyu-sync")?"删除这一天？其他设备也会一起删掉。30 天内可以从回收站救回来。":"删除这一天的照片和文字？30 天内可以从回收站救回来。"))return;pendT=null;clearTimeout(txtT);await patch(cur,{text:"",mood:"",img:null,wipe:true});toast("删掉了，后悔的话去 设定 → 回收站",4000);showDay(cur)};
 
 /* ---- 事后诸葛亮：同一个网址，直接读它存在这台设备的资料（只读） ----
    那边设了密码锁的话，相册也会用同一组密码锁上，所以解开后可以直接显示标题。 */
@@ -480,18 +507,18 @@ $("#exp").onclick=async()=>{const B=$("#exp");
     for(let i=0;i<ks.length;i++){B.textContent=`打包中 ${i+1}/${ks.length}`;const r=norm(await getDay(ks[i]),ks[i]);if(isEmpty(r))continue;meta.push(metaOf(r));if(r.img)z.add(`photos/${r.d}.jpg`,new Uint8Array(await r.img.arrayBuffer()),r.img);for(const x of r.more)z.add(`photos/${r.d}_${x.k}.jpg`,new Uint8Array(await x.img.arrayBuffer()),x.img)}
     z.add("miyu.json",te.encode(JSON.stringify({app:"miyu",v:2,days:meta,caps:[...CAPS.values()].filter(c=>!c.gone)},null,1)));ready={b:z.end(),n:`miyu-${today()}.zip`,dirty};B.textContent=`✅ 打包好了（${mb(ready.b.size)}），点我存`}
   catch(e){B.textContent="备份全部照片";toast("打包失败："+(e&&e.message||e),7000)}B.disabled=false};
-$("#imp").onclick=()=>{grace();$("#fImp").value="";$("#fImp").click()};
-const metaOf=r=>({d:r.d,text:r.text,mood:r.mood,at:r.at,tAt:r.tAt,mAt:r.mAt,pAt:r.pAt,xAt:r.xAt,img:!!r.img,more:r.more.map(x=>x.k)});
+$("#imp").onclick=()=>{$("#fImp").value="";$("#fImp").click()};
+const metaOf=r=>({d:r.d,text:r.text,mood:r.mood,alt:r.alt||undefined,aAt:r.aAt||undefined,at:r.at,tAt:r.tAt,mAt:r.mAt,pAt:r.pAt,xAt:r.xAt,img:!!r.img,more:r.more.map(x=>x.k)});
 /* getPic(天, 编号或 null) 回传 Blob；找不到回 null（那张就跳过，不会盖掉现有的） */
 async function restore(M,getPic,say){let a=0,s=0,miss=0,c=0;if(!M||M.app!=="miyu"||!Array.isArray(M.days))throw new Error("这不是密语相册的备份");
   try{for(let i=0;i<M.days.length;i++){say(`还原中 ${i+1}/${M.days.length}`);const x=M.days[i];if(!x||!validDay(x.d))continue;const o=IDX.get(x.d);if(o&&(o.at||0)>=(+x.at||0)){s++;continue}
     const pic=async k=>{const b=await getPic(x,k);if(!b){miss++;return null}return{img:b,thumb:await thumbFrom(b)}},cv=x.img?await pic(null):null,more=[];
     for(const k of (Array.isArray(x.more)?x.more:[]).filter(k=>/^x[a-z0-9]+$/.test(k)).slice(0,MAXP-1)){if(o&&(o.gone.includes(k)||o.more.some(m=>m.k===k)))continue;const p=await pic(k);if(p)more.push(Object.assign({k},p))}
-    const r=norm({d:x.d,text:String(x.text||"").slice(0,20000),mood:mName(x.mood)?x.mood:"",img:cv&&cv.img,thumb:cv&&cv.thumb,at:+x.at||Date.now()});if(+x.tAt)r.tAt=+x.tAt;if(+x.mAt)r.mAt=+x.mAt;r.pAt=x.img&&!cv?0:+x.pAt||r.pAt;r.xAt=+x.xAt||0;r.more=more;
+    const r=norm({d:x.d,text:String(x.text||"").slice(0,20000),mood:mName(x.mood)?x.mood:"",img:cv&&cv.img,thumb:cv&&cv.thumb,at:+x.at||Date.now()});if(+x.tAt)r.tAt=+x.tAt;if(+x.mAt)r.mAt=+x.mAt;r.pAt=x.img&&!cv?0:+x.pAt||r.pAt;r.xAt=+x.xAt||0;r.more=more;r.alt=String(x.alt||"").slice(0,20000);r.aAt=+x.aAt||0;
     /* 手机上删掉过的日子：还原就是要它回来，所以当成现在才加的 */
-    const w=await change(x.d,old=>{const n=norm(old,x.d);if(old&&isEmpty(n)){const t=stamp(n);if(r.text){n.text=r.text;n.tAt=t}if(r.mood){n.mood=r.mood;n.mAt=t}if(r.img){n.img=r.img;n.thumb=r.thumb;n.pAt=t}if(r.more.length){n.more=r.more.map(m=>n.gone.includes(m.k)?Object.assign({},m,{k:newKey()}):m);n.xAt=t}return setAt(promote(n,t))}
+    const w=await change(x.d,old=>{const n=norm(old,x.d);if(old&&isEmpty(n)){const t=stamp(n);if(r.text){n.text=r.text;n.tAt=t}if(r.mood){n.mood=r.mood;n.mAt=t}if(r.img){n.img=r.img;n.thumb=r.thumb;n.pAt=t}if(r.more.length){n.more=r.more.map(m=>n.gone.includes(m.k)?Object.assign({},m,{k:newKey()}):m);n.xAt=t}if(r.alt){n.alt=r.alt;n.aAt=t}return setAt(promote(n,t))}
       if(r.tAt>n.tAt){n.text=r.text;n.tAt=r.tAt}if(r.mAt>n.mAt){n.mood=r.mood;n.mAt=r.mAt}if(r.pAt>n.pAt){n.img=r.img;n.thumb=r.thumb;n.pAt=r.pAt}
-      const add=r.more.filter(m=>!n.gone.includes(m.k)&&!n.more.some(y=>y.k===m.k));if(add.length){n.more.push(...add);n.more.sort(byK)}n.xAt=Math.max(n.xAt,r.xAt);return setAt(promote(n,stamp(n)))});setIdx(w);a++}
+      const add=r.more.filter(m=>!n.gone.includes(m.k)&&!n.more.some(y=>y.k===m.k));if(add.length){n.more.push(...add);n.more.sort(byK)}n.xAt=Math.max(n.xAt,r.xAt);if(r.aAt>n.aAt){n.alt=r.alt;n.aAt=r.aAt}return setAt(promote(n,stamp(n)))});setIdx(w);a++}
    for(const x of Array.isArray(M.caps)?M.caps:[]){if(!x||!isCap(x.d)||!validDay(x.open))continue;const o=CAPS.get(x.d);if(o&&!o.gone)continue;await capPut({d:x.d,title:String(x.title||"").slice(0,60),text:String(x.text||"").slice(0,20000),open:x.open,made:+x.made||Date.now(),opened:+x.opened||0,gone:0,at:o?Date.now():+x.at||Date.now()});c++}
   }catch(e){e.done=a;throw e}finally{summary();gdMark();kick();ready=null;$("#exp").textContent="备份全部照片"}
   return `还原了 ${a} 天${c?`、${c} 颗胶囊`:""}${s?`，跳过 ${s} 天（手机上的比较新或一样）`:""}${miss?`，有 ${miss} 张照片找不到`:""}`}
@@ -502,7 +529,7 @@ $("#fImp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const B=$("
   catch(err){toast(restErr(err),7000)}
   B.disabled=false;B.textContent="从备份还原";drawSet()};
 const mb=n=>n<1e6?Math.max(n?1:0,Math.round(n/1e3))+" KB":(n/1e6).toFixed(1)+" MB";
-function drawSet(){$("#sN").textContent=IDX.size+" 天";$("#sZ").textContent=mb([...IDX.values()].reduce((a,v)=>a+v.size,0));const b=+LS.get("miyu-bk");$("#sB").textContent=b?iso(new Date(b)):"还没备份过";drawSync();drawLock();drawPush();drawGd();drawTheme()}
+function drawSet(){$("#sN").textContent=IDX.size+" 天";$("#sZ").textContent=mb([...IDX.values()].reduce((a,v)=>a+v.size,0));const b=+LS.get("miyu-bk");$("#sB").textContent=b?iso(new Date(b)):"还没备份过";drawSync();drawLock();drawPush();drawGd();drawTheme();drawBin()}
 $("#ibk").onclick=()=>{$("#bubk").hidden=!$("#bubk").hidden};
 
 /* ---- 云端同步（共用事后诸葛亮的 Supabase 项目和登入） ----
@@ -531,30 +558,32 @@ async function sync(){if(!UID)return;pullLock();if(syBusy){syAgain=true;return}s
   syBusy=false;if(syAgain)kick(300)}
 async function syncRun(){const uid=UID,sb=SB,B=sb.storage.from("miyu"),path=(d,p)=>`${uid}/${d}_${p}.jpg`,rows=new Map(),caps=new Map(),ks=a=>(Array.isArray(a)?a:[]).filter(k=>/^x[a-z0-9]+$/.test(k));let set=null;
   for(let i=0;;i+=1000){const r=await sb.from("miyu_days").select("id,data").order("id").range(i,i+999);if(r.error)throw r.error;
-    r.data.forEach(x=>{const c=x.data||{};if(isCap(x.id)){caps.set(x.id,c);return}if(x.id==="_set"){set=c;return}if(validDay(x.id))rows.set(x.id,{more:ks(c.more),gone:ks(c.gone),text:String(c.text||""),tAt:+c.tAt||0,mood:mName(c.mood)?c.mood:"",mAt:+c.mAt||0,img:!!c.img,pAt:+c.pAt||0})});if(r.data.length<1000)break}
+    r.data.forEach(x=>{const c=x.data||{};if(isCap(x.id)){caps.set(x.id,c);return}if(x.id==="_set"){set=c;return}if(validDay(x.id))rows.set(x.id,{alt:String(c.alt||""),aAt:+c.aAt||0,more:ks(c.more),gone:ks(c.gone),text:String(c.text||""),tAt:+c.tAt||0,mood:mName(c.mood)?c.mood:"",mAt:+c.mAt||0,img:!!c.img,pAt:+c.pAt||0})});if(r.data.length<1000)break}
   /* 设定和胶囊：整笔比时间，新的赢 */
   const push=async(id,data)=>{const r=await sb.from("miyu_days").upsert({user_id:uid,id,data});if(r.error)throw r.error};
   if(set&&(+set.at||0)>(SET.at||0)){SET=set;LS.set("miyu-set",JSON.stringify(SET));if(view==="set")drawSet()}else if((SET.at||0)>(set&&+set.at||0))await push("_set",SET);
   let capN=0;for(const id of new Set([...CAPS.keys(),...caps.keys()])){const l=CAPS.get(id),c=caps.get(id),la=l?l.at:0,ca=c?+c.at||0:0;
     if(ca>la){await capPut({d:id,title:String(c.title||""),text:String(c.text||""),open:validDay(c.open)?c.open:today(),made:+c.made||0,opened:+c.opened||0,gone:c.gone?1:0,at:ca});capN++}else if(la>ca&&(c||!l.gone))await push(id,l)}
   if(capN&&!ovNow&&!P){if(view==="day")capDue();if(view==="year")capDraw()}
-  const Z={tAt:0,mAt:0,pAt:0,more:[],gone:[]},kk=x=>x.more.map(m=>m.k||m),down=(l,c)=>c.tAt>l.tAt||c.mAt>l.mAt||c.pAt>l.pAt||kk(c).some(k=>!kk(l).includes(k)&&!l.gone.includes(k))||c.gone.some(k=>!l.gone.includes(k)),todo=[...new Set([...META.keys(),...rows.keys()])].filter(d=>{const l=META.get(d)||Z,c=rows.get(d)||Z;return down(l,c)||down(c,l)}).sort().reverse();
+  const Z={tAt:0,mAt:0,pAt:0,aAt:0,alt:"",text:"",more:[],gone:[]},clash=(l,c)=>l.tAt!==c.tAt&&l.tAt>baseT(l)&&c.tAt>baseT(l)&&l.text!==c.text,kk=x=>x.more.map(m=>m.k||m),down=(l,c)=>c.tAt>l.tAt||c.aAt>l.aAt||c.mAt>l.mAt||c.pAt>l.pAt||kk(c).some(k=>!kk(l).includes(k)&&!l.gone.includes(k))||c.gone.some(k=>!l.gone.includes(k)),todo=[...new Set([...META.keys(),...rows.keys()])].filter(d=>{const l=META.get(d)||Z,c=rows.get(d)||Z;return down(l,c)||down(c,l)}).sort().reverse();
   let n=0,miss=0;const touched=new Set();
   try{for(const d of todo){n++;setSy("run",todo.length>1?`同步中 ${n}/${todo.length}`:"同步中…");const c=rows.get(d);
     const get=async p=>{const r=await B.download(path(d,p));if(r.error){const st=+(r.error.status||r.error.statusCode||(r.error.originalError&&r.error.originalError.status)||0);if(st===404||st===400){miss++;return null}throw r.error}const b=r.data.type==="image/jpeg"?r.data:new Blob([r.data],{type:"image/jpeg"});return{img:b,thumb:await thumbFrom(b)}};
-    if(c&&down(META.get(d)||Z,c)){const L0=META.get(d)||Z;let blob=null,th=null,lost=false;const ex=[];
+    if(c&&(down(META.get(d)||Z,c)||clash(META.get(d)||Z,c))){const L0=META.get(d)||Z;let blob=null,th=null,lost=false;const ex=[];
       if(c.img&&c.pAt>L0.pAt){const g=await get(c.pAt);if(g){blob=g.img;th=g.thumb}else lost=true}
       for(const k of c.more)if(!kk(L0).includes(k)&&!L0.gone.includes(k)){const g=await get(k);if(g)ex.push(Object.assign({k},g))}
-      const w=await change(d,old=>{const q=norm(old,d);if(c.tAt>q.tAt){q.text=c.text;q.tAt=c.tAt}if(c.mAt>q.mAt){q.mood=c.mood;q.mAt=c.mAt}if(c.pAt>q.pAt&&!lost&&(!c.img||blob)){q.img=blob;q.thumb=th;q.pAt=c.pAt}
+      const w=await change(d,(old,put)=>{const q=norm(old,d),b4=norm(old,d);if(c.aAt>q.aAt){q.alt=c.alt;q.aAt=c.aAt}
+        const hit=clash(q,c),mine=q.text;if(c.tAt>q.tAt){q.text=c.text;q.tAt=c.tAt;if(hit)addAlt(q,mine,stamp(q))}else if(hit)addAlt(q,c.text,stamp(q));q.sT=c.tAt;if(c.mAt>q.mAt){q.mood=c.mood;q.mAt=c.mAt}if(c.pAt>q.pAt&&!lost&&(!c.img||blob)){q.img=blob;q.thumb=th;q.pAt=c.pAt}
         const ng=c.gone.filter(k=>!q.gone.includes(k));if(ng.length){q.gone.push(...ng);q.more=q.more.filter(m=>!ng.includes(m.k));q.xAt=Math.max(q.xAt,1)}const ad=ex.filter(m=>!q.gone.includes(m.k)&&!q.more.some(y=>y.k===m.k));if(ad.length){q.more.push(...ad);q.more.sort(byK)}
-        if(!lost)promote(q,stamp(q));return setAt(q)});setIdx(w);touched.add(d)}
+        if(!lost)promote(q,stamp(q));if(!lost)toBin(put,b4,q,isEmpty(q));return setAt(q)});setIdx(w);touched.add(d)}
     const l=norm(await getDay(d),d),k=c||Z;
     if(down(k,l)){for(const m of l.more)if(!k.more.includes(m.k)&&!k.gone.includes(m.k)){const r=await B.upload(path(d,m.k),m.img,{contentType:"image/jpeg",upsert:true});if(r.error)throw r.error}
       const pic=l.pAt>k.pAt,gone=[...new Set([...k.gone,...l.gone])],more=[...new Set([...k.more,...kk(l)])].filter(x=>!gone.includes(x)).sort();if(pic&&l.img){const r=await B.upload(path(d,l.pAt),l.img,{contentType:"image/jpeg",upsert:true});if(r.error)throw r.error}
-      const T=l.tAt>=k.tAt?l:k,M=l.mAt>=k.mAt?l:k,row={text:T.text,tAt:T.tAt,mood:M.mood,mAt:M.mAt,img:pic?!!l.img:!!k.img,pAt:pic?l.pAt:k.pAt,more,gone};if(!c&&!row.text&&!row.mood&&!row.img&&!more.length)continue;
+      const T=l.tAt>=k.tAt?l:k,M=l.mAt>=k.mAt?l:k,row={text:T.text,tAt:T.tAt,mood:M.mood,mAt:M.mAt,img:pic?!!l.img:!!k.img,pAt:pic?l.pAt:k.pAt,more,gone,alt:(l.aAt>=k.aAt?l:k).alt,aAt:Math.max(l.aAt,k.aAt)};if(!c&&!row.text&&!row.mood&&!row.img&&!more.length)continue;
       const r=await sb.from("miyu_days").upsert({user_id:uid,id:d,data:row});if(r.error)throw r.error;
+      const w=await change(d,old=>{if(!old)return undefined;const q=norm(old,d);q.sT=row.tAt;return q});if(w)setIdx(w);
       const rm=[...(pic&&k.img?[k.pAt]:[]),...k.more.filter(x=>gone.includes(x))].map(x=>path(d,x));if(rm.length)await B.remove(rm).catch(()=>{})}}
-  }finally{if(touched.size){summary();gdMark();if(!P&&!ovNow){const typing=pendT||document.activeElement===$("#txt");if(view==="day"){const v=META.get(cur);if(touched.has(cur)&&!typing)showDay(cur);else if(touched.has(cur)&&v&&v.pAt!==curPic&&!pendT)refreshPic()}else if(view==="cal"&&document.activeElement!==$("#q"))find();else if(view==="year")drawYear();else if(view==="set")drawSet()}}}
+  }finally{if(touched.size){summary();gdMark();if(!P&&!ovNow){const typing=pendT||document.activeElement===$("#txt");if(view==="day"){const v=META.get(cur);if(touched.has(cur)&&!typing)showDay(cur);else{if(touched.has(cur)&&v&&v.alt)altDraw(v);if(touched.has(cur)&&v&&v.pAt!==curPic&&!pendT)refreshPic()}}else if(view==="cal"&&document.activeElement!==$("#q"))find();else if(view==="year")drawYear();else if(view==="set")drawSet()}}}
   return miss}
 async function refreshPic(){const d=cur,r=await getDay(d);if(d!==cur||!r)return;const has=!!r.img;curPic=norm(r).pAt;$("#img").hidden=!has;$("#emp").hidden=has;if(has){$("#card").hidden=false;mode("photo")}if(has)$("#img").src=url(r.img);drawStrip(r)}
 let syForm="";
@@ -622,11 +651,12 @@ async function voCall(body,type){const c=cfg(),g=await SB.auth.getSession(),tk=g
 async function voSend(){const d=vo.d,b=vo.b;vo={k:"busy",d,b,m:"听你讲了什么…"};voDraw();
   try{if(!UID)throw new Error("还没登入，去「设定」看一下");const j=await voCall(b,b.type),t=String(j.text||"").trim();if(!t)throw new Error("听不到有人讲话");
     const join=o=>o.trim()?o.replace(/\s+$/,"")+"\n\n"+t:t;
-    if(d===cur){const x=$("#txt");x.value=join(x.value);pendT={d,v:x.value};count();await saveText();if(pendT)throw new Error("文字存不进去")}
+    if(d===cur){const x=$("#txt");x.value=join(x.value);pendT={d,v:x.value,b:curT};count();await saveText();if(pendT)throw new Error("文字存不进去")}
     else{const o=norm(await getDay(d),d);await patch(d,{text:join(o.text)})}
     await voDrop();toast(d===cur?"转好了，检查一下有没有听错":`转好了，放进 ${+d.slice(5,7)}月${+d.slice(8)}日`,3500)}
   catch(e){vo={k:"fail",d,b,m:e&&e.message||String(e)};voDraw()}}
 async function voRestore(){try{const r=await (await vCache()).match("voice");if(!r||vo.k!=="idle")return;const d=r.headers.get("X-Day");vo={k:"fail",d:validDay(d)?d:today(),b:await r.blob(),m:"上次没转完"};voDraw()}catch(e){}}
+$("#voD").open=!LS.get("miyu-fnok");
 $("#ivo").onclick=()=>{$("#buvo").hidden=!$("#buvo").hidden};
 async function copyTo(b,t){try{await navigator.clipboard.writeText(t);b.textContent="✅ 复制好了"}catch(x){const a=document.createElement("textarea");a.value=t;a.readOnly=true;a.className="fi";a.style.height="160px";b.replaceWith(a);a.select()}}
 $("#voCopy").onclick=e=>copyTo(e.currentTarget,FN_TS);
@@ -640,7 +670,7 @@ const ljs=(k,d)=>{try{const v=JSON.parse(LS.get(k));return v==null?d:v}catch(e){
 function lockCfg(){const o=ljs("shzgl:v1",null),m=ljs("miyu-lock",null),loc=o&&o.settings?o.settings.lock||null:undefined;let L;
   if(loc===undefined)L=m&&m.lock;else if(!m)L=loc;else{const v=ljs("shzgl:ver",{})._settings;L=(ljs("shzgl:dirty",[]).includes("_settings")||(v&&Date.parse(v)>=Date.parse(m.u)))?loc:m.lock}
   return L&&L.hash&&L.salt?L:null}
-let unlocked=false,lkBuf="",lkBusy=false,lkFail=0,openCbs=[],graceT=0;
+let unlocked=false,lkBuf="",lkBusy=false,lkFail=0,openCbs=[];
 const locked=()=>!unlocked&&!!lockCfg();
 const whenOpen=f=>{if(locked())openCbs.push(f);else f()};
 const bioId=()=>LS.get("shzgl-bio");
@@ -657,24 +687,29 @@ async function lkCheck(){const L=lockCfg();if(!L)return lockOpen();if(lkBusy)ret
   if(++lkFail>=5){lkFail=0;LS.set("miyu-lkw",String(Date.now()+30000));return lkBad("错太多次了，等 30 秒再试")}lkBad("密码不对")}
 function lkKey(n){if(lkBusy)return;const L=lockCfg();if(!L)return lockOpen();if(n==="B")lkBuf=lkBuf.slice(0,-1);else if(lkBuf.length<(L.len||32))lkBuf+=n;$("#lkM").textContent="";lkDraw();if(L.len&&n!=="B"&&lkBuf.length===L.len)lkCheck()}
 let bioOn=false;
-async function bioOpen(){const id=bioId();if(!id||bioOn||!locked())return;bioOn=true;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:ub(id),transports:["internal"]}],userVerification:"required",timeout:60000}});lockOpen()}catch(e){if(!$("#lock").hidden)$("#lkM").textContent="指纹没成功，输入密码吧"}bioOn=false}
+async function bioOpen(){const id=bioId();if(!id||bioOn||!locked())return;bioOn=true;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:ub(id),transports:["internal"]}],userVerification:"required",timeout:60000}});lockOpen()}catch(e){if(!$("#lock").hidden)$("#lkM").textContent="指纹没成功，输入密码吧（一直不行就去设定关掉再开）"}bioOn=false}
 $("#lkP").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="lkB"){const L=lockCfg();L&&L.len?bioOpen():lkCheck()}else lkKey(b.dataset.n)};
 $("#lkF").onclick=()=>{$("#lkH").hidden=!$("#lkH").hidden};
 addEventListener("keydown",e=>{if($("#lock").hidden)return;if(/^\d$/.test(e.key)){e.preventDefault();lkKey(e.key)}else if(e.key==="Backspace"){e.preventDefault();lkKey("B")}else if(e.key==="Enter"){e.preventDefault();if(lkBuf)lkCheck()}});
-/* 在两个 app 之间跳（同一个分页、15 秒内）不用再输一次 */
-function passGive(){const L=lockCfg();if(L&&unlocked)try{sessionStorage.setItem("wh-pass",JSON.stringify({t:Date.now(),h:L.hash}))}catch(e){}}
-function passTake(){try{const p=JSON.parse(sessionStorage.getItem("wh-pass"));sessionStorage.removeItem("wh-pass");const L=lockCfg();if(p&&L&&p.h===L.hash&&Math.abs(Date.now()-p.t)<15000)unlocked=true}catch(e){}}
-document.addEventListener("click",e=>{if(e.target.closest('a[href*="DecisionMaker/"]'))passGive()});
-/* 拍照 / 选照片会把页面盖住，这时候不锁（最多 3 分钟） */
-const grace=()=>{graceT=Date.now()+180000};
-document.addEventListener("visibilitychange",()=>{if(document.hidden){if(Date.now()>graceT){unlocked=false;lockShow()}else graceHid=true}
-  else{if(graceHid&&Date.now()>graceT)unlocked=false;graceHid=false;graceT=0;if(locked()){if($("#lock").hidden)lockShow();else if(bioId()&&lockCfg().len)setTimeout(bioOpen,300)}}});
-let graceHid=false;
-["#fCam","#fGal","#fImp"].forEach(i=>["change","cancel"].forEach(t=>$(i).addEventListener(t,()=>{if(!document.hidden)graceT=0})));
-addEventListener("pageshow",e=>{if(e.persisted&&lockCfg()){unlocked=false;lockShow()}});
+/* 离开 3 分钟内回来不用再输（拍照、选照片也算离开）。时间记在 wh-lock-t，诸葛亮也读同一个，一边解开，3 分钟内去另一边也不用输。 */
+const LOCK_MS=180000;let awayAt=0;
+function passGive(){const L=lockCfg();if(L&&unlocked)LS.set("wh-lock-t",JSON.stringify({t:Date.now(),h:L.hash}))}
+function passTake(){const p=ljs("wh-lock-t",null),L=lockCfg(),d=p?Date.now()-p.t:-1;if(p&&L&&p.h===L.hash&&d>=0&&d<LOCK_MS)unlocked=true}
+/* 离开时先盖住画面（多任务预览看不到内容），回来再看有没有超过 3 分钟 */
+function lockLeave(){if(!lockCfg())return;document.body.classList.add("veil");if(unlocked&&!awayAt){awayAt=Date.now();passGive()}}
+function lockBack(){document.body.classList.remove("veil");const t=awayAt;awayAt=0;if(!lockCfg())return;if(unlocked){if(t&&Date.now()-t>=LOCK_MS)unlocked=false}else{passTake();if(unlocked)return lockOpen()}
+  if(locked()){if($("#lock").hidden)lockShow();else if(bioId()&&lockCfg().len)setTimeout(bioOpen,300)}}
+document.addEventListener("visibilitychange",()=>{document.hidden?lockLeave():lockBack()});
+addEventListener("pagehide",lockLeave);
+addEventListener("pageshow",e=>{if(e.persisted)lockBack()});
+$("#lkBio").onclick=async()=>{const b=$("#lkBio"),s=$("#lkBm");if(bioId()){try{localStorage.removeItem("shzgl-bio")}catch(e){}s.textContent="";return drawLock()}
+  if(!window.PublicKeyCredential){s.textContent="这个浏览器不支持指纹，用 Chrome 打开相册再试。";return}b.disabled=true;s.textContent="看手机跳出来的指纹画面…";bioOn=true;
+  try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"密语相册"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"miyu",displayName:"密语相册"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});LS.set("shzgl-bio",bb(c.rawId));s.textContent="";toast("指纹开好了，诸葛亮在这台设备也能用")}
+  catch(e){s.textContent=e&&e.name==="NotAllowedError"?"没开成：你取消了，或手机本身还没设指纹 / 锁屏密码。":"这个浏览器开不了指纹（"+(e&&e.name||e)+"）。用 Chrome 打开相册再试一次。"}
+  bioOn=false;b.disabled=false;drawLock()};
 $("#ilk").onclick=()=>{$("#bulk").hidden=!$("#bulk").hidden};
-$("#lkNow").onclick=()=>{unlocked=false;lockShow()};
-function drawLock(){const L=lockCfg();$("#lkS").textContent=L?"✅ 开着，跟事后诸葛亮同一组密码"+(bioId()?"，这台设备可以用指纹 / Face ID。":"。"):"还没设密码。去事后诸葛亮设一次，两边一起上锁。";$("#lkNow").hidden=!L}
+$("#lkNow").onclick=()=>{try{localStorage.removeItem("wh-lock-t")}catch(e){}unlocked=false;lockShow()};
+function drawLock(){const L=lockCfg();$("#lkS").textContent=L?"✅ 开着，跟事后诸葛亮同一组密码"+(bioId()?"，这台设备可以用指纹 / Face ID。":"。"):"还没设密码。去事后诸葛亮设一次，两边一起上锁。";$("#lkNow").hidden=!L;const b=$("#lkBio");b.hidden=!L||!L.len;b.textContent=bioId()?"这台设备不用指纹":"👆 开启指纹 / Face ID"}
 async function pullLock(){try{const r=await SB.from("decisions").select("updated_at,lock:data->lock").eq("id","_settings").maybeSingle();if(r.error||!r.data)return;const had=lockCfg();LS.set("miyu-lock",JSON.stringify({lock:r.data.lock||null,u:r.data.updated_at}));
     const L=lockCfg();if(!had&&L&&!document.hidden)unlocked=true; /* 刚刚才设的密码：正在用就先别打断，切走再锁 */
     if(!L&&!$("#lock").hidden)lockOpen();else if(L&&!$("#lock").hidden)lkDraw();if(view==="set")drawLock()}catch(e){}}
@@ -706,9 +741,23 @@ function capView(id){const c=CAPS.get(id);if(!c||c.gone)return;const due=c.open<
   $("#shB").innerHTML=h+`<div class="card"><h2 style="font-size:20px;overflow-wrap:anywhere">${esc(c.title||"没写标题的胶囊")}</h2><p style="margin:0 2px 12px;font-size:13px;color:var(--ink2);font-weight:600">${cDate(iso(new Date(c.made)))} 埋的</p>${c.opened?`<div class="letter">${esc(c.text)}</div>`:due?'<div style="text-align:center;padding:18px 0;font-size:64px">🎁</div><button class="btn main full" data-op>打开它</button>':`<div style="text-align:center;padding:18px 0"><div style="font-size:60px">🔒</div><b style="font-size:20px">还有 ${Math.round((D(c.open)-D(today()))/864e5)} 天</b><p style="margin:6px 0 0;color:var(--ink2)">${cDate(c.open)} 才能打开，急什么</p></div>`}<button class="del" data-rm style="margin-top:10px">删掉这颗胶囊</button></div>`;
   ovOpen("sheet");$("#sheet").scrollTop=0;
   const op=$("#shB [data-op]");if(op)op.onclick=async()=>{await capSave(Object.assign({},c,{opened:Date.now()}));capRe();capView(id)};
-  $("#shB [data-rm]").onclick=async()=>{if(!confirm(c.opened?"删掉这颗胶囊？找不回来。":"还没打开就要删？里面写什么你永远不会知道了。"))return;await capSave(Object.assign({},c,{gone:1,text:"",title:""}));capRe();toast("删掉了");ovClose()}}
+  $("#shB [data-rm]").onclick=async()=>{if(!confirm(c.opened?"删掉这颗胶囊？30 天内可以从回收站救回来。":"还没打开就要删？30 天后就真的没了，里面写什么你永远不会知道。"))return;const bx={d:"bin_"+newKey(),day:c.open,del:Date.now(),text:"",mood:"",pics:[],cap:Object.assign({},c)};await change(bx.d,()=>bx);binIdx(bx);await capSave(Object.assign({},c,{gone:1,text:"",title:""}));capRe();toast("删掉了，30 天内在回收站");ovClose()}}
 function capRe(){if(view==="day")capDue();if(view==="year")capDraw()}
 $("#shB").addEventListener("click",e=>{if(e.target.closest("[data-x]"))ovClose()});
+
+/* ---- 回收站 ---- */
+const binLive=()=>[...BIN.values()].filter(x=>Date.now()-x.del<BIN_MS).sort((a,b)=>b.del-a.del);
+function drawBin(){const l=binLive();$("#binS").textContent=l.length?`${l.length} 件，占 ${mb(l.reduce((a,x)=>a+x.size,0))}。只在这台设备，30 天后自动清掉。`:"空的。删掉的东西会在这里留 30 天。";$("#binO").hidden=!l.length}
+$("#binO").onclick=()=>binView();
+function binView(){const l=binLive(),us=[];if(!l.length){drawBin();return ovClose()}
+  $("#shB").innerHTML=shHead("🗑️ 回收站")+`<div class="card">${l.map(x=>{const u=x.thumb&&url(x.thumb),n=Math.max(1,Math.ceil((BIN_MS-(Date.now()-x.del))/864e5));return `<div class="capi" style="flex-wrap:wrap">${u?`<img src="${u}" alt="" style="width:56px;height:56px;border-radius:12px;object-fit:cover">`:`<i>${x.cap?"⏳":x.mood||"📖"}</i>`}<span><b class="clip">${x.cap?"胶囊："+esc(x.cap.title||"没写标题"):esc(x.text)||(x.n?`${x.n} 张照片`:"心情")}</b><small>${x.cap?"":cDate(x.day)+" · "}${x.n&&x.text?`${x.n} 张照片 · `:""}剩 ${n} 天</small></span><button class="btn" data-bk="${x.d}" style="background:var(--paper)">还原</button></div>`}).join("")}</div><button class="del" id="binC">全部清空</button>`;
+  ovOpen("sheet");$("#binC").onclick=async()=>{if(!confirm("清空回收站？这次真的找不回来。"))return;for(const x of l)await binDel(x.d);toast("清空了");drawBin();ovClose()}}
+$("#shB").addEventListener("click",async e=>{const b=e.target.closest("[data-bk]");if(!b)return;b.disabled=true;try{const m=await binBack(b.dataset.bk);toast(m,4000);binView()}catch(x){b.disabled=false;toast("没救回来："+(x&&x.message||x),6000)}});
+async function binBack(id){const x=await getDay(id);if(!x)throw new Error("已经不在了");
+  if(x.cap){await capSave(Object.assign({},x.cap,{gone:0}));await binDel(id);return "胶囊回来了"}
+  let full=0;const w=await change(x.day,old=>{const n=norm(old,x.day),t=stamp(n);if(x.text&&!n.text.includes(x.text)){n.text=n.text?n.text+"\n\n"+x.text:x.text;n.tAt=t}if(x.mood&&!n.mood){n.mood=x.mood;n.mAt=t}
+    for(const p of x.pics||[]){if(pics(n).some(y=>y.img.size===p.img.size))continue;if(!n.img&&!n.more.length){n.img=p.img;n.thumb=p.thumb;n.pAt=t}else if(n.more.length+1>=MAXP)full++;else{n.more.push({k:newKey(),img:p.img,thumb:p.thumb});n.more.sort(byK);n.xAt=t}}return setAt(n)});
+  if(w)saved(w,true);if(full){return `那天已经满 ${MAXP} 张，还有 ${full} 张放不下，先留在回收站`}await binDel(id);return `放回 ${cDate(x.day)} 了`}
 
 /* ---- 外观：跟钱簿、诸葛亮、别拖了共用 mm-theme ---- */
 function drawTheme(){const t=LS.get("mm-theme"),v=t==="dark"||t==="light"?t:"";document.querySelectorAll("#thm button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===v)))}
