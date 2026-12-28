@@ -38,6 +38,14 @@ textarea::placeholder{color:var(--ink2);font-weight:400}
 .btn{border:0;border-radius:16px;min-height:48px;padding:10px 14px;font-weight:700;font-size:15px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink)}
 .btn.main{background:var(--c);color:var(--on)}.btn.full{width:100%;margin-top:10px}
 .btn:active,.rd:active{transform:scale(.96)}.btn:disabled{opacity:.45}
+.moods{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}
+.moods button{border:0;background:var(--bg);border-radius:14px;min-height:52px;padding:4px 0;font-size:22px;line-height:1.15}
+.moods small{display:block;font-size:11px;font-weight:600;color:var(--ink2)}
+.moods button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 2px var(--c)}.moods button[aria-pressed=true] small{color:var(--ink)}
+.find{display:flex;gap:8px;margin-bottom:14px}.find input{flex:1;min-width:0;border:0;border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 2px 10px var(--shade);padding:0 18px;font:inherit;font-size:16px;height:44px;outline-color:var(--c)}
+.find input::placeholder{color:var(--ink2)}
+.mr{display:flex;align-items:center;gap:10px;padding:5px 2px;font-size:13px;font-weight:600}.mr span:first-child{width:62px;white-space:nowrap}.mr i{display:block;height:10px;border-radius:9px;background:var(--c);min-width:6px}.mr div{flex:1}
+.dy em{font-style:normal;position:absolute;right:2px;top:1px;font-size:13px}
 .del{background:none;border:0;color:var(--ink2);font-size:13px;min-height:44px;width:100%}
 .memo{display:flex;gap:12px;align-items:center;width:100%;border:0;text-align:left}
 .memo img,.memo .noimg{width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none}
@@ -101,15 +109,19 @@ nav button.on{color:var(--c)}nav button.on i{filter:none;opacity:1}
       <button class="pic" id="pic" aria-label="选照片"><img id="img" alt="" hidden><span class="empty" id="emp"><i>📷</i><b>放一张今天的照片</b><small>随便拍，丑的也算数</small></span></button>
       <textarea id="txt" maxlength="100" rows="2" placeholder="一句话，写给以后的自己" aria-label="这一天的一句话"></textarea>
       <div class="under"><span id="saved"></span><span id="cnt"></span></div>
+      <div class="moods" id="moods" role="group" aria-label="今天的心情"></div>
       <div class="btns"><button class="btn main" id="cam">📷 拍照</button><button class="btn" id="gal">🖼️ 从相册选</button></div>
+      <button class="btn full" id="card" hidden>💌 做成分享卡片</button>
       <button class="del" id="del" hidden>删除这一天</button>
     </div>
     <div id="memo"></div>
   </section>
 
   <section id="v-cal" hidden>
+    <div class="find"><input id="q" type="search" placeholder="搜以前写过的话" aria-label="搜索" autocomplete="off"><button class="rd" id="dice" aria-label="随机翻一天">🎲</button></div>
+    <div id="res" hidden></div><div id="calBox">
     <div class="bar"><button class="rd" id="mP" aria-label="上个月">‹</button><div><b id="mT"></b><small id="mS"></small></div><button class="rd" id="mN" aria-label="下个月">›</button></div>
-    <div class="card"><div class="cal" id="cal"></div></div>
+    <div class="card"><div class="cal" id="cal"></div><button class="btn full" id="mPlay"></button></div></div>
   </section>
 
   <section id="v-year" hidden>
@@ -150,6 +162,7 @@ const D=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const validDay=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&iso(D(s))===s;
 const WK="日一二三四五六";
+const MOOD=[["😄","开心"],["🤩","超爽"],["😌","平静"],["🥱","累"],["😤","火大"],["😢","难过"]],mName=m=>(MOOD.find(x=>x[0]===m)||["",""])[1];
 let toastT;function toast(m,ms){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms||2600)}
 
 /* ---- 资料库：days {d, text, img, thumb, at} ---- */
@@ -163,9 +176,9 @@ async function change(d,fn){const b=await db();return new Promise((ok,no)=>{cons
   t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(t.error||new Error("存不进去"))})}
 /* 索引只放文字和缩图，大图要用才读 */
 let IDX=new Map();
-const slim=r=>({d:r.d,text:r.text||"",thumb:r.thumb||null,has:!!r.img,size:(r.img?r.img.size:0)+(r.thumb?r.thumb.size:0),at:r.at});
+const slim=r=>({d:r.d,text:r.text||"",mood:r.mood||"",thumb:r.thumb||null,has:!!r.img,size:(r.img?r.img.size:0)+(r.thumb?r.thumb.size:0),at:r.at});
 async function loadIdx(){const b=await db();IDX=new Map();await new Promise((ok,no)=>{const q=b.transaction("days").objectStore("days").openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok();IDX.set(c.key,slim(c.value));c.continue()};q.onerror=()=>no(q.error)});summary()}
-async function patch(d,o){const r=await change(d,old=>{const n=Object.assign({d,text:"",img:null,thumb:null},old,o,{at:Date.now()});return n.text||n.img?n:(old?null:undefined)});
+async function patch(d,o){const r=await change(d,old=>{const n=Object.assign({d,text:"",mood:"",img:null,thumb:null},old,o,{at:Date.now()});return n.text||n.img||n.mood?n:(old?null:undefined)});
   if(r)IDX.set(d,slim(r));else IDX.delete(d);LS.set("miyu-dirty",String((+LS.get("miyu-dirty")||0)+(o.img!==undefined?1:0)));summary()}
 const today=()=>iso(new Date());
 function streak(){let d=today(),n=0;if(!IDX.has(d))d=add(d,-1);while(IDX.has(d)){n++;d=add(d,-1)}return n}
@@ -192,11 +205,15 @@ async function showDay(d){await saveText();cur=d;const my=++seq,r=await getDay(d
   $("#next").disabled=d>=t;$("#saved").textContent="";
   const has=!!(r&&r.img);$("#img").hidden=!has;$("#emp").hidden=has;if(has){$("#img").src=url(r.img);$("#img").alt=(r.text||d)+" 的照片"}else $("#img").removeAttribute("src");
   $("#emp b").textContent=n===0?"放一张今天的照片":"补一张那天的照片";
-  $("#txt").value=r&&r.text||"";count();$("#del").hidden=!r;
+  $("#txt").value=r&&r.text||"";count();$("#del").hidden=!r;$("#card").hidden=!has;paintMood(r&&r.mood||"");
   /* 往年今日 */
   const md=d.slice(4),past=[...IDX.values()].filter(v=>v.d.slice(4)===md&&v.d<d).sort((a,b)=>a.d<b.d?1:-1);
-  $("#memo").innerHTML=past.map(v=>`<button class="card memo" data-go="${v.d}">${v.thumb?`<img src="${url(v.thumb)}" alt="">`:'<span class="noimg">💬</span>'}<span><small>${+d.slice(0,4)-+v.d.slice(0,4)} 年前的今天</small><b>${esc(v.text||"（没写字）")}</b></span></button>`).join("");
+  $("#memo").innerHTML=past.map(v=>`<button class="card memo" data-go="${v.d}">${v.thumb?`<img src="${url(v.thumb)}" alt="">`:'<span class="noimg">💬</span>'}<span><small>${+d.slice(0,4)-+v.d.slice(0,4)} 年前的今天</small><b>${v.mood+" "+esc(v.text||"（没写字）")}</b></span></button>`).join("");
   bkWarn()}
+$("#moods").innerHTML=MOOD.map(([e,n])=>`<button data-m="${e}" aria-pressed="false">${e}<small>${n}</small></button>`).join("");
+function paintMood(m){document.querySelectorAll("#moods button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)))}
+$("#moods").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=cur,m=b.getAttribute("aria-pressed")==="true"?"":b.dataset.m;paintMood(m);
+  try{await saveText();await patch(d,{mood:m});if(d===cur)$("#del").hidden=!IDX.has(d)}catch(err){toast("没存进去："+(err&&err.message||err),6000);if(d===cur)showDay(d)}};
 function count(){const n=$("#txt").value.length;$("#cnt").textContent=n?n+"/100":""}
 function bkWarn(){const n=+LS.get("miyu-dirty")||0,last=+LS.get("miyu-bk")||0,b=$("#bkWarn");const need=n>=30||(n>=7&&last&&Date.now()-last>30*864e5);b.hidden=!need;b.textContent=`⚠️ 有 ${n} 张照片还没备份，点这里去存一份`}
 $("#txt").oninput=()=>{count();$("#saved").textContent="…";pendT={d:cur,v:$("#txt").value};clearTimeout(txtT);txtT=setTimeout(saveText,600)};
@@ -204,7 +221,8 @@ $("#txt").onblur=saveText;
 $("#prev").onclick=()=>showDay(add(cur,-1));$("#next").onclick=()=>{if(cur<today())showDay(add(cur,1))};
 let pickFor=null;const pick=i=>{pickFor=cur;$(i).value="";$(i).click()};
 $("#cam").onclick=()=>pick("#fCam");$("#gal").onclick=$("#pic").onclick=()=>pick("#fGal");
-async function gotFile(e){const f=e.target.files[0],d=pickFor||cur;if(!f)return;toast("处理照片中…",20000);
+const gotFile=e=>{const f=e.target.files[0];if(f)savePic(f,pickFor||cur)};
+async function savePic(f,d){toast("处理照片中…",20000);
   try{const o=await shrink(f);await saveText();await patch(d,o);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});toast("存好了 ✓");if(d===cur)showDay(d)}
   catch(err){const nm=err&&err.name;toast(err&&err.message==="decode"?"这张照片的格式浏览器读不了（多半是 HEIC）。换成 JPG，或截个图再选。":nm==="QuotaExceededError"?"手机空间不够，照片没存进去。":"没存进去："+(err&&err.message||err),7000)}}
 $("#fCam").onchange=$("#fGal").onchange=gotFile;
@@ -213,8 +231,16 @@ $("#del").onclick=async()=>{if(!confirm("删除这一天的照片和文字？删
 /* ---- 月历 ---- */
 let ym=cur.slice(0,7);
 function drawCal(){flush();const[y,m]=ym.split("-").map(Number),t=today(),first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();let h=[...WK].map(w=>`<div class="wd">${w}</div>`).join("")+"<span></span>".repeat(first),k=0;
-  for(let i=1;i<=n;i++){const d=ym+"-"+pad(i),v=IDX.get(d);if(v)k++;h+=`<button class="dy${v&&v.thumb?" has":v?" txt":""}${d===t?" now":""}" data-go="${d}" aria-label="${m}月${i}日${v?"，有记录":""}"${d>t?" disabled":""}>${v&&v.thumb?`<img src="${url(v.thumb)}" alt="">`:""}<span>${i}</span></button>`}
-  $("#cal").innerHTML=h;$("#mT").textContent=`${y}年${m}月`;$("#mS").textContent=k?`记了 ${k} 天`:"还是空的";$("#mN").disabled=ym>=t.slice(0,7)}
+  for(let i=1;i<=n;i++){const d=ym+"-"+pad(i),v=IDX.get(d);if(v)k++;h+=`<button class="dy${v&&v.thumb?" has":v?" txt":""}${d===t?" now":""}" data-go="${d}" aria-label="${m}月${i}日${v?"，有记录":""}"${d>t?" disabled":""}>${v&&v.thumb?`<img src="${url(v.thumb)}" alt="">`:""}<span>${i}</span>${v&&v.mood?`<em>${v.mood}</em>`:""}</button>`}
+  $("#cal").innerHTML=h;$("#mT").textContent=`${y}年${m}月`;$("#mS").textContent=k?`记了 ${k} 天`:"还是空的";$("#mN").disabled=ym>=t.slice(0,7);$("#mPlay").hidden=!k;$("#mPlay").textContent=`▶ 播放 ${m}月`}
+$("#mPlay").onclick=()=>{const[y,m]=ym.split("-").map(Number),l=ofYear(y).filter(v=>v.d.startsWith(ym));play(l,m+"月",`${y} 年，这个月你留下了 ${l.length} 天`,`${m}月就这样过完了`)};
+/* 搜索 + 随机 */
+const memoCard=(v,cap)=>`<button class="card memo" data-go="${v.d}">${v.thumb?`<img src="${url(v.thumb)}" alt="">`:`<span class="noimg">${v.mood||"💬"}</span>`}<span><small>${cap}</small><b>${v.mood} ${esc(v.text||"（没写字）")}</b></span></button>`;
+function find(){const q=$("#q").value.trim().toLowerCase();$("#res").hidden=!q;$("#calBox").hidden=!!q;if(!q)return drawCal();flush();
+  const l=[...IDX.values()].filter(v=>v.text.toLowerCase().includes(q)||v.mood&&(q===v.mood||mName(v.mood)===q)).sort((a,b)=>a.d<b.d?1:-1);
+  $("#res").innerHTML=l.length?l.slice(0,60).map(v=>memoCard(v,v.d)).join("")+(l.length>60?`<p style="text-align:center;color:var(--ink2);font-size:13px">还有 ${l.length-60} 天，打多几个字缩小范围</p>`:""):'<div class="card" style="text-align:center;padding:36px 20px"><b>没写过这个</b></div>'}
+$("#q").oninput=find;
+$("#dice").onclick=()=>{const a=[...IDX.keys()].filter(d=>d!==cur);if(!a.length)return toast("日子太少，多记几天再来翻");showDay(a[Math.floor(Math.random()*a.length)]);go("day",true);scrollTo(0,0)};
 const mv=n=>{const[y,m]=ym.split("-").map(Number),d=new Date(y,m-1+n,1);ym=iso(d).slice(0,7);drawCal()};
 $("#mP").onclick=()=>mv(-1);$("#mN").onclick=()=>mv(1);
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){showDay(g.dataset.go);go("day",true);scrollTo(0,0)}});
@@ -226,12 +252,13 @@ const spread=(a,n)=>a.length<=n?a:Array.from({length:n},(_,i)=>a[Math.floor(i*a.
 function best(l){let b=0,c=0,p=null;l.forEach(v=>{c=p&&add(p,1)===v.d?c+1:1;p=v.d;b=Math.max(b,c)});return b}
 function drawYear(){flush();const l=ofYear(yr),ph=l.filter(v=>v.has);$("#yT").textContent=yr+" 年";$("#yN").disabled=yr>=+today().slice(0,4);
   if(!l.length){$("#yB").innerHTML='<div class="card" style="text-align:center;padding:44px 20px"><div style="font-size:46px">🎞️</div><b>这一年还是空的</b></div>';return}
-  const mon=Array(12).fill(0);l.forEach(v=>mon[+v.d.slice(5,7)-1]++);const mx=Math.max(...mon),mos=spread(ph,12);
+  const mc=MOOD.map(([e,n])=>[e,n,l.filter(v=>v.mood===e).length]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2]);const mon=Array(12).fill(0);l.forEach(v=>mon[+v.d.slice(5,7)-1]++);const mx=Math.max(...mon),mos=spread(ph,12);
   $("#yB").innerHTML=`<div class="card"><button class="cover" id="go1" aria-label="播放 ${yr} 年回顾"><span class="mos">${mos.map(v=>`<img src="${url(v.thumb)}" alt="">`).join("")}</span><p>▶<small>播放 ${yr} 回顾</small></p></button>
    <div class="nums"><div><b>${l.length}</b><small>天有记录</small></div><div><b>${best(l)}</b><small>最长连续</small></div><div><b>${mon.indexOf(mx)+1}月</b><small>记得最勤</small></div></div>
    <div class="mb">${mon.map((n,i)=>`<div><i style="height:${Math.round(n/mx*62)}px"></i>${i+1}</div>`).join("")}</div>
+   ${mc.length?`<div style="margin-top:16px">${mc.map(([e,n,c])=>`<div class="mr"><span>${e} ${n}</span><div><i style="width:${c/mc[0][2]*100}%"></i></div><span>${c} 天</span></div>`).join("")}</div>`:""}
    <button class="btn full" id="poster"${ph.length?"":" disabled"}>🖼️ 拼成一张年度海报</button></div>`;
-  $("#go1").onclick=()=>play(yr);$("#poster").onclick=()=>poster(yr)}
+  $("#go1").onclick=()=>play(l,yr,`这一年，你留下了 ${l.length} 天`,`最长连续记了 ${best(l)} 天<br>${yr} 年，辛苦了`);$("#poster").onclick=()=>poster(yr)}
 $("#yP").onclick=()=>{yr--;drawYear()};$("#yN").onclick=()=>{yr++;drawYear()};
 
 async function out(blob,name,title){const f=new File([blob],name,{type:blob.type});
@@ -247,14 +274,25 @@ async function poster(y){const l=ofYear(y).filter(v=>v.has);toast("拼图中…"
   const btn=$("#poster");btn.textContent="✅ 拼好了，点我存 / 分享";btn.classList.add("main");btn.onclick=()=>out(b,`密语相册-${y}.jpg`,y+" 年回顾")
  }catch(e){toast("拼图失败："+(e&&e.message||e),6000)}}
 
+/* 单日分享卡片（拍立得样式） */
+$("#card").onclick=async()=>{const B=$("#card"),d=cur;B.disabled=true;try{await saveText();const r=await getDay(d);if(!r||!r.img)return;const im=await decode(r.img),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,ff='-apple-system,"PingFang SC","Noto Sans CJK SC","Noto Sans SC",sans-serif';
+  const W=1080,M=60,w=W-2*M,k=Math.min(w/iw,1250/ih),pw=Math.round(iw*k),ph=Math.round(ih*k),c=document.createElement("canvas"),x=c.getContext("2d");x.font="700 46px "+ff;
+  const lines=[];let ln="";for(const ch of (r.text||"").replace(/\r/g,"")){if(ch==="\n"){lines.push(ln);ln="";continue}if(x.measureText(ln+ch).width>w){lines.push(ln);ln=ch}else ln+=ch}if(ln)lines.push(ln);
+  c.width=W;c.height=M+ph+(lines.length?40+lines.length*66:0)+130;x.fillStyle="#FFFDFB";x.fillRect(0,0,c.width,c.height);x.drawImage(im,(W-pw)/2,M,pw,ph);if(im.close)im.close();
+  x.fillStyle="#1F1D33";x.font="700 46px "+ff;lines.forEach((t,i)=>x.fillText(t,M,M+ph+40+48+i*66));const t=D(d);x.fillStyle="#5D5A78";x.font="600 32px "+ff;x.fillText(`${t.getFullYear()}年${t.getMonth()+1}月${t.getDate()}日 ${r.mood||""}`,M,c.height-58);
+  await out(await jpg(c,.92),`密语相册-${d}.jpg`,"密语相册")}catch(e){toast("卡片做不出来："+(e&&e.message||e),6000)}finally{B.disabled=false}};
+/* 从手机相册「分享」进来：sw 先把照片暂存在 miyu-share */
+async function takeShare(){if(!/[?&]share=1/.test(location.search))return;history.replaceState(null,"","./");try{const c=await caches.open("miyu-share"),r=await c.match("pic");if(!r)return toast("没收到照片，再分享一次试试");const f=await r.blob();const d=today(),v=IDX.get(d);
+  if(v&&v.has&&!confirm("今天已经有照片了，要换成这张吗？")){await c.delete("pic");return}await savePic(f,d);await c.delete("pic")}catch(e){toast("没收到照片："+(e&&e.message||e),6000)}}
+
 /* ---- 播放 ---- */
 let P=null;
-async function play(y){const l=ofYear(y);P={y,items:[{t:"a"},...l.map(v=>({t:"d",v})),{t:"z"}],i:-1,run:true,tm:0,tok:0,u:[],n:l.length,best:best(l),wl:null};$("#stage").innerHTML="";$("#play").hidden=false;document.body.style.overflow="hidden";$("#pM").textContent="";history.pushState({play:1},"");
+async function play(l,big,sub,end){P={big,sub,end,items:[{t:"a"},...l.map(v=>({t:"d",v})),{t:"z"}],i:-1,run:true,tm:0,tok:0,u:[],wl:null};$("#stage").innerHTML="";$("#play").hidden=false;document.body.style.overflow="hidden";$("#pM").textContent="";history.pushState({play:1},"");
   try{P.wl=await navigator.wakeLock.request("screen")}catch(e){}step(1)}
 async function step(k){if(!P)return;const p=P,ni=p.i+k;if(ni<0)return;if(ni>=p.items.length)return closePlay();clearTimeout(p.tm);p.i=ni;const my=++p.tok,it=p.items[ni],el=document.createElement("div");el.className="s";let ms=2800;
-  if(it.t==="a")el.innerHTML=`<div class="big"><b>${p.y}</b>这一年，你留下了 ${p.n} 天</div>`;
-  else if(it.t==="z")el.innerHTML=`<div class="big">最长连续记了 ${p.best} 天<br>${p.y} 年，辛苦了</div>`;
-  else{const v=it.v,x=D(v.d),dt=`${x.getMonth()+1}月${x.getDate()}日 星期${WK[x.getDay()]}`;const r=v.has?await getDay(v.d):null;if(P!==p||my!==p.tok)return;
+  if(it.t==="a")el.innerHTML=`<div class="big"><b>${p.big}</b>${p.sub}</div>`;
+  else if(it.t==="z")el.innerHTML=`<div class="big">${p.end}</div>`;
+  else{const v=it.v,x=D(v.d),dt=`${x.getMonth()+1}月${x.getDate()}日 星期${WK[x.getDay()]} ${v.mood}`;const r=v.has?await getDay(v.d):null;if(P!==p||my!==p.tok)return;
     if(r&&r.img){const u=URL.createObjectURL(r.img);el.dataset.u=u;el.innerHTML=`<img class="bgi" src="${u}" alt=""><img class="fg" src="${u}" alt=""><div class="cap"><small>${dt}</small>${esc(v.text)}</div>`;try{await el.querySelector(".fg").decode()}catch(e){}if(P!==p||my!==p.tok){URL.revokeObjectURL(u);return}}
     else el.innerHTML=`<div class="big q"><small style="font-size:14px;opacity:.8">${dt}</small>${esc(v.text)}</div>`;ms+=Math.min(3000,v.text.length*70)}
   const old=[...$("#stage").children];$("#stage").append(el);void el.offsetWidth;el.classList.add("on");setTimeout(()=>old.forEach(o=>{if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);o.remove()}),750);
@@ -284,7 +322,7 @@ $("#exp").onclick=async()=>{const B=$("#exp");
   if(ready){const r=ready;if(await out(r.b,r.n,"密语相册备份")){ready=null;LS.set("miyu-bk",String(Date.now()));LS.set("miyu-dirty",String(Math.max(0,(+LS.get("miyu-dirty")||0)-r.dirty)));B.textContent="备份全部照片";drawSet();toast("备份交出去了，确认一下文件有存好")}return}
   await saveText();if(!IDX.size)return toast("还没有东西可以备份");B.disabled=true;
   try{const dirty=+LS.get("miyu-dirty")||0,z=zipper(),meta=[],ks=[...IDX.keys()].sort();
-    for(let i=0;i<ks.length;i++){B.textContent=`打包中 ${i+1}/${ks.length}`;const r=await getDay(ks[i]);if(!r)continue;meta.push({d:r.d,text:r.text||"",at:r.at,img:!!r.img});if(r.img)z.add(`photos/${r.d}.jpg`,new Uint8Array(await r.img.arrayBuffer()),r.img)}
+    for(let i=0;i<ks.length;i++){B.textContent=`打包中 ${i+1}/${ks.length}`;const r=await getDay(ks[i]);if(!r)continue;meta.push({d:r.d,text:r.text||"",mood:r.mood||"",at:r.at,img:!!r.img});if(r.img)z.add(`photos/${r.d}.jpg`,new Uint8Array(await r.img.arrayBuffer()),r.img)}
     z.add("miyu.json",te.encode(JSON.stringify({app:"miyu",v:1,days:meta},null,1)));ready={b:z.end(),n:`miyu-${today()}.zip`,dirty};B.textContent=`✅ 打包好了（${mb(ready.b.size)}），点我存`}
   catch(e){B.textContent="备份全部照片";toast("打包失败："+(e&&e.message||e),7000)}B.disabled=false};
 $("#imp").onclick=()=>{$("#fImp").value="";$("#fImp").click()};
@@ -292,7 +330,7 @@ $("#fImp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const B=$("
   try{const rdz=await unzip(f),j=await rdz("miyu.json");if(!j)throw new Error("这不是密语相册的备份");const M=JSON.parse(td.decode(j));if(M.app!=="miyu"||!Array.isArray(M.days))throw new Error("这不是密语相册的备份");
     for(let i=0;i<M.days.length;i++){B.textContent=`还原中 ${i+1}/${M.days.length}`;const x=M.days[i];if(!x||!validDay(x.d))continue;const o=IDX.get(x.d);if(o&&(o.at||0)>=(x.at||0)){s++;continue}
       let im=null,th=null;if(x.img){const b=await rdz(`photos/${x.d}.jpg`);if(!b)throw new Error("少了照片 "+x.d);im=new Blob([b],{type:"image/jpeg"});th=(await shrink(im)).thumb}
-      const r={d:x.d,text:String(x.text||"").slice(0,100),img:im,thumb:th,at:+x.at||Date.now()};await change(x.d,()=>r);IDX.set(x.d,slim(r));a++}
+      const r={d:x.d,text:String(x.text||"").slice(0,100),mood:mName(x.mood)?x.mood:"",img:im,thumb:th,at:+x.at||Date.now()};await change(x.d,()=>r);IDX.set(x.d,slim(r));a++}
     toast(`还原了 ${a} 天${s?`，跳过 ${s} 天（手机上的比较新或一样）`:""}`,5000)}
   catch(err){toast((a?`还原了 ${a} 天后停住：`:"还原失败：")+(err&&err.message||err),7000)}
   summary();ready=null;$("#exp").textContent="备份全部照片";B.disabled=false;B.textContent="从备份还原";drawSet()};
@@ -304,7 +342,7 @@ $("#home").onclick=async()=>{await saveText();location.href="../"};
 /* ---- 导航 ---- */
 let view="day";
 function go(v,keep){if(v!=="day")saveText();if(v!=="set"&&ready){ready=null;$("#exp").textContent="备份全部照片"}view=v;["day","cal","year","set"].forEach(k=>$("#v-"+k).hidden=k!==v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  if(v==="day"&&!keep)showDay(cur);if(v==="cal"){ym=cur.slice(0,7);drawCal()}if(v==="year")drawYear();if(v==="set")drawSet()}
+  if(v==="day"&&!keep)showDay(cur);if(v==="cal"){ym=cur.slice(0,7);$("#q").value="";find()}if(v==="year")drawYear();if(v==="set")drawSet()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=async()=>{await saveText();if(b.dataset.v==="day"&&view==="day")cur=today();go(b.dataset.v);scrollTo(0,0)});
 addEventListener("popstate",()=>endPlay());
 document.addEventListener("visibilitychange",()=>{if(document.hidden){saveText();return}const t=today();if(t!==lastToday){const was=lastToday;lastToday=t;summary();if(view==="day"&&cur===was)showDay(t)}});
@@ -312,7 +350,7 @@ addEventListener("pagehide",saveText);
 function paint(){const dk=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();document.querySelector('meta[name="theme-color"]').content=dk}
 addEventListener("storage",e=>{if(e.key==="mm-theme"){const v=e.newValue;if(v==="dark"||v==="light")document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;paint()}});
 paint();
-loadIdx().then(()=>go("day")).catch(e=>toast("打不开这台设备的储存（无痕模式会这样）："+(e&&e.message||e),15000));
+loadIdx().then(()=>{go("day");return takeShare()}).catch(e=>toast("打不开这台设备的储存（无痕模式会这样）："+(e&&e.message||e),15000));
 if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
