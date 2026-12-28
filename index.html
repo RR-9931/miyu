@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>密语相册</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#F3F1FB">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="密语相册">
+<script>try{var t=localStorage.getItem("mm-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--bg:#F3F1FB;--paper:#FFF;--ink:#1F1D33;--ink2:#5D5A78;--line:#E6E3F3;--shade:rgba(40,30,90,.08);--c:#B83B72;--on:#FFF;--ok:#14915F;--warn:#C2410C;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13121C;--paper:#1E1C2C;--ink:#F2F0FF;--ink2:#B4B0D0;--line:#2E2B44;--shade:rgba(0,0,0,.35);--c:#F48FB8;--on:#2A0F1C;--ok:#46D6A0;--warn:#FB923C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13121C;--paper:#1E1C2C;--ink:#F2F0FF;--ink2:#B4B0D0;--line:#2E2B44;--shade:rgba(0,0,0,.35);--c:#F48FB8;--on:#2A0F1C;--ok:#46D6A0;--warn:#FB923C;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(100px + env(safe-area-inset-bottom,0px))}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.bar div{text-align:center;flex:1;min-width:0}
+.bar b{display:block;font-size:21px}.bar small{color:var(--ink2);font-size:13px;font-weight:600}
+.rd{border:0;background:var(--paper);box-shadow:0 2px 10px var(--shade);border-radius:50%;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
+.rd:disabled{opacity:.35}
+.card{background:var(--paper);border-radius:24px;box-shadow:0 4px 18px var(--shade);padding:14px;margin-bottom:14px}
+.pic{position:relative;display:block;width:100%;border:0;padding:0;border-radius:18px;overflow:hidden;background:var(--bg);min-height:300px}
+.pic img{display:block;width:100%;max-height:62vh;object-fit:contain}
+.empty{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;border:2px dashed color-mix(in srgb,var(--c) 45%,transparent);border-radius:18px;padding:16px}
+.empty i{font-style:normal;font-size:46px}.empty b{font-size:17px}.empty small{color:var(--ink2);font-size:13px}
+textarea{width:100%;border:0;background:none;color:var(--ink);font-family:inherit;font-size:18px;font-weight:600;line-height:1.6;resize:none;padding:14px 4px 2px;outline:0;min-height:76px}
+textarea::placeholder{color:var(--ink2);font-weight:400}
+.under{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px;padding:0 4px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{border:0;border-radius:16px;min-height:48px;padding:10px 14px;font-weight:700;font-size:15px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink)}
+.btn.main{background:var(--c);color:var(--on)}.btn.full{width:100%;margin-top:10px}
+.btn:active,.rd:active{transform:scale(.96)}.btn:disabled{opacity:.45}
+.del{background:none;border:0;color:var(--ink2);font-size:13px;min-height:44px;width:100%}
+.memo{display:flex;gap:12px;align-items:center;width:100%;border:0;text-align:left}
+.memo img,.memo .noimg{width:64px;height:64px;border-radius:14px;object-fit:cover;flex:none}
+.noimg{display:grid;place-items:center;background:var(--bg);font-size:24px}
+.memo small{color:var(--ink2);font-weight:600;font-size:13px}.memo b{display:block;margin-top:3px;font-size:15px}
+.warnb{display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;background:var(--paper);border-radius:16px;padding:12px 14px;font-weight:600;font-size:14px;margin-bottom:14px;box-shadow:inset 0 0 0 2px var(--warn)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{text-align:center;color:var(--ink2);font-size:12px;font-weight:600;padding:2px 0 4px}
+.dy{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:12px;background:var(--bg);overflow:hidden;font-size:14px;font-weight:600}
+.dy img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dy.has span{position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;border-radius:6px;padding:1px 5px}
+.dy.txt{background:color-mix(in srgb,var(--c) 20%,transparent)}
+.dy.now{box-shadow:0 0 0 2.5px var(--c)}.dy:disabled{opacity:.4;cursor:default}
+.nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.nums div{background:var(--bg);border-radius:14px;padding:11px 8px;text-align:center}
+.nums b{display:block;font-size:21px}.nums small{color:var(--ink2);font-size:12px;font-weight:600}
+.cover{position:relative;height:250px;border-radius:18px;overflow:hidden;background:var(--bg);margin-bottom:12px;width:100%;border:0;padding:0;display:block}
+.mos{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr}
+.mos img{width:100%;height:100%;object-fit:cover;min-height:0}
+.cover::after{content:"";position:absolute;inset:0;background:rgba(15,8,20,.45)}
+.cover p{position:absolute;inset:0;z-index:1;display:grid;place-content:center;margin:0;color:#fff;text-align:center;font-size:46px;font-weight:800}
+.cover p small{font-size:15px}
+.mb{display:flex;align-items:flex-end;gap:5px;height:88px;margin-top:14px}
+.mb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--ink2);gap:3px}
+.mb i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--c);min-height:3px}
+h2{font-size:16px;margin:2px 2px 10px}
+.ib{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:0;margin-left:6px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);font:italic 800 12px/1 Georgia,serif}
+.bub{background:var(--bg);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.65;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:9px 2px;border-top:1px solid var(--line)}
+.row span:last-child{color:var(--ink2);font-weight:600;text-align:right}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);box-shadow:0 -2px 14px var(--shade);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:140px;border:0;background:none;min-height:52px;font-size:12px;font-weight:700;color:var(--ink2);border-radius:14px}
+nav button i{display:block;font-style:normal;font-size:21px;margin-bottom:1px;filter:grayscale(1);opacity:.7}
+nav button.on{color:var(--c)}nav button.on i{filter:none;opacity:1}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-size:14px;font-weight:600;text-align:center;z-index:30}
+#play{position:fixed;inset:0;background:#0D0910;color:#fff;z-index:20;overflow:hidden}
+#play .s{position:absolute;inset:0;opacity:0;transition:opacity .7s}
+#play .s.on{opacity:1}
+#play .bgi{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(24px) brightness(.4)}
+#play .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:zoom 5s linear both}
+#play .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 24px calc(44px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:21px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#play .cap small{display:block;font-size:13px;opacity:.85;margin-bottom:4px}
+#play .big{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;font-size:26px;font-weight:800;line-height:1.5}
+#play .big b{font-size:72px;line-height:1.15}
+#play .big.q{font-size:25px}
+#pb{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:14px;right:14px;height:3px;background:rgba(255,255,255,.3);border-radius:9px;z-index:3}
+#pb i{display:block;height:100%;width:0;background:#fff;border-radius:9px}
+#px{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));right:12px;z-index:4;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:20px}
+#pz{position:absolute;z-index:3;inset:70px 0 0;display:grid;grid-template-columns:1fr 1.4fr 1fr}
+#pz button{background:none;border:0;color:#fff;font-size:44px}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="v-day">
+    <div class="bar"><button class="rd" id="prev" aria-label="前一天">‹</button><div><b id="dT"></b><small id="dS"></small></div><button class="rd" id="next" aria-label="后一天">›</button></div>
+    <button class="warnb" id="bkWarn" hidden></button>
+    <div class="card">
+      <button class="pic" id="pic" aria-label="选照片"><img id="img" alt="" hidden><span class="empty" id="emp"><i>📷</i><b>放一张今天的照片</b><small>随便拍，丑的也算数</small></span></button>
+      <textarea id="txt" maxlength="100" rows="2" placeholder="一句话，写给以后的自己" aria-label="这一天的一句话"></textarea>
+      <div class="under"><span id="saved"></span><span id="cnt"></span></div>
+      <div class="btns"><button class="btn main" id="cam">📷 拍照</button><button class="btn" id="gal">🖼️ 从相册选</button></div>
+      <button class="del" id="del" hidden>删除这一天</button>
+    </div>
+    <div id="memo"></div>
+  </section>
+
+  <section id="v-cal" hidden>
+    <div class="bar"><button class="rd" id="mP" aria-label="上个月">‹</button><div><b id="mT"></b><small id="mS"></small></div><button class="rd" id="mN" aria-label="下个月">›</button></div>
+    <div class="card"><div class="cal" id="cal"></div></div>
+  </section>
+
+  <section id="v-year" hidden>
+    <div class="bar"><button class="rd" id="yP" aria-label="上一年">‹</button><div><b id="yT"></b></div><button class="rd" id="yN" aria-label="下一年">›</button></div>
+    <div id="yB"></div>
+  </section>
+
+  <section id="v-set" hidden>
+    <div class="bar"><div><b>备份</b></div></div>
+    <div class="card">
+      <h2>💾 照片备份<button class="ib" id="ibk" aria-label="说明">i</button></h2>
+      <p class="bub" id="bubk" hidden>照片只存在这台设备的浏览器里，没有上传到任何地方。清除浏览器资料、换手机或删掉浏览器，照片就没了，所以记得备份。备份是普通的 zip，里面就是一张张照片，不靠这个 app 也打得开。还原时会合并，同一天留比较新的那份。</p>
+      <div class="row"><span>已记录</span><span id="sN"></span></div>
+      <div class="row"><span>占用空间</span><span id="sZ"></span></div>
+      <div class="row"><span>上次备份</span><span id="sB"></span></div>
+      <button class="btn main full" id="exp">备份全部照片</button>
+      <button class="btn full" id="imp">从备份还原</button>
+    </div>
+    <div class="card"><button class="btn full" id="home" style="margin:0">🏠 回总入口</button></div>
+  </section>
+</div>
+<nav>
+  <button data-v="day"><i>📷</i>每天</button><button data-v="cal"><i>🗓️</i>月历</button><button data-v="year"><i>🎞️</i>年度回顾</button><button data-v="set"><i>💾</i>备份</button>
+</nav>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" hidden>
+<input type="file" id="fImp" accept=".zip,application/zip" hidden>
+<div id="toast" role="status" hidden></div>
+<div id="play" hidden><div id="stage"></div><div id="pb"><i></i></div><button id="px" aria-label="关闭">✕</button><div id="pz"><button id="pL" aria-label="上一张"></button><button id="pM" aria-label="暂停或继续"></button><button id="pR" aria-label="下一张"></button></div></div>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const D=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const validDay=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&iso(D(s))===s;
+const WK="日一二三四五六";
+let toastT;function toast(m,ms){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms||2600)}
+
+/* ---- 资料库：days {d, text, img, thumb, at} ---- */
+let dbp;
+function db(){return dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open("miyu",1);r.onupgradeneeded=()=>r.result.createObjectStore("days",{keyPath:"d"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function rd(f){const b=await db();return new Promise((ok,no)=>{const q=f(b.transaction("days").objectStore("days"));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+const getDay=d=>rd(s=>s.get(d));
+/* 在同一个 transaction 里读了再写，存字和存照片不会互相盖掉 */
+async function change(d,fn){const b=await db();return new Promise((ok,no)=>{const t=b.transaction("days","readwrite"),s=t.objectStore("days"),q=s.get(d);let out;
+  q.onsuccess=()=>{out=fn(q.result);if(out===undefined)return;if(out===null)s.delete(d);else s.put(out)};
+  t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(t.error||new Error("存不进去"))})}
+/* 索引只放文字和缩图，大图要用才读 */
+let IDX=new Map();
+const slim=r=>({d:r.d,text:r.text||"",thumb:r.thumb||null,has:!!r.img,size:(r.img?r.img.size:0)+(r.thumb?r.thumb.size:0),at:r.at});
+async function loadIdx(){const b=await db();IDX=new Map();await new Promise((ok,no)=>{const q=b.transaction("days").objectStore("days").openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return ok();IDX.set(c.key,slim(c.value));c.continue()};q.onerror=()=>no(q.error)});summary()}
+async function patch(d,o){const r=await change(d,old=>{const n=Object.assign({d,text:"",img:null,thumb:null},old,o,{at:Date.now()});return n.text||n.img?n:(old?null:undefined)});
+  if(r)IDX.set(d,slim(r));else IDX.delete(d);LS.set("miyu-dirty",String((+LS.get("miyu-dirty")||0)+(o.img!==undefined?1:0)));summary()}
+const today=()=>iso(new Date());
+function streak(){let d=today(),n=0;if(!IDX.has(d))d=add(d,-1);while(IDX.has(d)){n++;d=add(d,-1)}return n}
+function summary(){LS.set("miyu-sum",JSON.stringify({n:IDX.size,streak:streak(),last:[...IDX.keys()].sort().pop()||null}))}
+
+let urls=[];const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
+function flush(){const o=urls;urls=[];setTimeout(()=>o.forEach(u=>URL.revokeObjectURL(u)),1500)}
+
+/* ---- 照片压缩 ---- */
+async function decode(f){try{return await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){
+  return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error("decode"))};i.src=u})}}
+const jpg=(c,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("压缩失败")),"image/jpeg",q));
+async function shrink(f){const im=await decode(f),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,1600/Math.max(w,h));
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));let x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  const t=document.createElement("canvas");t.width=t.height=300;const m=Math.min(c.width,c.height);t.getContext("2d").drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,300,300);
+  if(im.close)im.close();return{img:await jpg(c,.85),thumb:await jpg(t,.8)}}
+
+/* ---- 每天 ---- */
+let cur=today(),lastToday=cur,seq=0,txtT=null,pendT=null;
+async function saveText(){if(!pendT)return;const p=pendT;pendT=null;clearTimeout(txtT);try{await patch(p.d,{text:p.v.trim()});if(p.d===cur){$("#saved").textContent="已存 ✓";$("#del").hidden=!IDX.has(cur)}}catch(e){pendT=pendT||p;toast("没存进去："+(e&&e.message||e),6000)}}
+async function showDay(d){await saveText();cur=d;const my=++seq,r=await getDay(d);if(my!==seq)return;flush();
+  const t=today(),x=D(d),n=Math.round((D(t)-x)/864e5);
+  $("#dT").textContent=`${x.getMonth()+1}月${x.getDate()}日`;$("#dS").textContent=`${x.getFullYear()} · 星期${WK[x.getDay()]}${n===0?" · 今天":n===1?" · 昨天":""}`;
+  $("#next").disabled=d>=t;$("#saved").textContent="";
+  const has=!!(r&&r.img);$("#img").hidden=!has;$("#emp").hidden=has;if(has){$("#img").src=url(r.img);$("#img").alt=(r.text||d)+" 的照片"}else $("#img").removeAttribute("src");
+  $("#emp b").textContent=n===0?"放一张今天的照片":"补一张那天的照片";
+  $("#txt").value=r&&r.text||"";count();$("#del").hidden=!r;
+  /* 往年今日 */
+  const md=d.slice(4),past=[...IDX.values()].filter(v=>v.d.slice(4)===md&&v.d<d).sort((a,b)=>a.d<b.d?1:-1);
+  $("#memo").innerHTML=past.map(v=>`<button class="card memo" data-go="${v.d}">${v.thumb?`<img src="${url(v.thumb)}" alt="">`:'<span class="noimg">💬</span>'}<span><small>${+d.slice(0,4)-+v.d.slice(0,4)} 年前的今天</small><b>${esc(v.text||"（没写字）")}</b></span></button>`).join("");
+  bkWarn()}
+function count(){const n=$("#txt").value.length;$("#cnt").textContent=n?n+"/100":""}
+function bkWarn(){const n=+LS.get("miyu-dirty")||0,last=+LS.get("miyu-bk")||0,b=$("#bkWarn");const need=n>=30||(n>=7&&last&&Date.now()-last>30*864e5);b.hidden=!need;b.textContent=`⚠️ 有 ${n} 张照片还没备份，点这里去存一份`}
+$("#txt").oninput=()=>{count();$("#saved").textContent="…";pendT={d:cur,v:$("#txt").value};clearTimeout(txtT);txtT=setTimeout(saveText,600)};
+$("#txt").onblur=saveText;
+$("#prev").onclick=()=>showDay(add(cur,-1));$("#next").onclick=()=>{if(cur<today())showDay(add(cur,1))};
+let pickFor=null;const pick=i=>{pickFor=cur;$(i).value="";$(i).click()};
+$("#cam").onclick=()=>pick("#fCam");$("#gal").onclick=$("#pic").onclick=()=>pick("#fGal");
+async function gotFile(e){const f=e.target.files[0],d=pickFor||cur;if(!f)return;toast("处理照片中…",20000);
+  try{const o=await shrink(f);await saveText();await patch(d,o);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});toast("存好了 ✓");if(d===cur)showDay(d)}
+  catch(err){const nm=err&&err.name;toast(err&&err.message==="decode"?"这张照片的格式浏览器读不了（多半是 HEIC）。换成 JPG，或截个图再选。":nm==="QuotaExceededError"?"手机空间不够，照片没存进去。":"没存进去："+(err&&err.message||err),7000)}}
+$("#fCam").onchange=$("#fGal").onchange=gotFile;
+$("#del").onclick=async()=>{if(!confirm("删除这一天的照片和文字？删了找不回来。"))return;pendT=null;clearTimeout(txtT);await change(cur,()=>null);IDX.delete(cur);summary();toast("删掉了");showDay(cur)};
+
+/* ---- 月历 ---- */
+let ym=cur.slice(0,7);
+function drawCal(){flush();const[y,m]=ym.split("-").map(Number),t=today(),first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();let h=[...WK].map(w=>`<div class="wd">${w}</div>`).join("")+"<span></span>".repeat(first),k=0;
+  for(let i=1;i<=n;i++){const d=ym+"-"+pad(i),v=IDX.get(d);if(v)k++;h+=`<button class="dy${v&&v.thumb?" has":v?" txt":""}${d===t?" now":""}" data-go="${d}" aria-label="${m}月${i}日${v?"，有记录":""}"${d>t?" disabled":""}>${v&&v.thumb?`<img src="${url(v.thumb)}" alt="">`:""}<span>${i}</span></button>`}
+  $("#cal").innerHTML=h;$("#mT").textContent=`${y}年${m}月`;$("#mS").textContent=k?`记了 ${k} 天`:"还是空的";$("#mN").disabled=ym>=t.slice(0,7)}
+const mv=n=>{const[y,m]=ym.split("-").map(Number),d=new Date(y,m-1+n,1);ym=iso(d).slice(0,7);drawCal()};
+$("#mP").onclick=()=>mv(-1);$("#mN").onclick=()=>mv(1);
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){showDay(g.dataset.go);go("day",true);scrollTo(0,0)}});
+
+/* ---- 年度回顾 ---- */
+let yr=+cur.slice(0,4);
+const ofYear=y=>[...IDX.values()].filter(v=>v.d.startsWith(y+"-")).sort((a,b)=>a.d<b.d?-1:1);
+const spread=(a,n)=>a.length<=n?a:Array.from({length:n},(_,i)=>a[Math.floor(i*a.length/n)]);
+function best(l){let b=0,c=0,p=null;l.forEach(v=>{c=p&&add(p,1)===v.d?c+1:1;p=v.d;b=Math.max(b,c)});return b}
+function drawYear(){flush();const l=ofYear(yr),ph=l.filter(v=>v.has);$("#yT").textContent=yr+" 年";$("#yN").disabled=yr>=+today().slice(0,4);
+  if(!l.length){$("#yB").innerHTML='<div class="card" style="text-align:center;padding:44px 20px"><div style="font-size:46px">🎞️</div><b>这一年还是空的</b></div>';return}
+  const mon=Array(12).fill(0);l.forEach(v=>mon[+v.d.slice(5,7)-1]++);const mx=Math.max(...mon),mos=spread(ph,12);
+  $("#yB").innerHTML=`<div class="card"><button class="cover" id="go1" aria-label="播放 ${yr} 年回顾"><span class="mos">${mos.map(v=>`<img src="${url(v.thumb)}" alt="">`).join("")}</span><p>▶<small>播放 ${yr} 回顾</small></p></button>
+   <div class="nums"><div><b>${l.length}</b><small>天有记录</small></div><div><b>${best(l)}</b><small>最长连续</small></div><div><b>${mon.indexOf(mx)+1}月</b><small>记得最勤</small></div></div>
+   <div class="mb">${mon.map((n,i)=>`<div><i style="height:${Math.round(n/mx*62)}px"></i>${i+1}</div>`).join("")}</div>
+   <button class="btn full" id="poster"${ph.length?"":" disabled"}>🖼️ 拼成一张年度海报</button></div>`;
+  $("#go1").onclick=()=>play(yr);$("#poster").onclick=()=>poster(yr)}
+$("#yP").onclick=()=>{yr--;drawYear()};$("#yN").onclick=()=>{yr++;drawYear()};
+
+async function out(blob,name,title){const f=new File([blob],name,{type:blob.type});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title});return true}catch(e){if(e.name==="AbortError")return false}}
+  const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}
+async function poster(y){const l=ofYear(y).filter(v=>v.has);toast("拼图中…",30000);try{
+  const n=l.length,cols=Math.max(2,Math.min(15,Math.ceil(Math.sqrt(n*.8)))),W=1200,P=60,G=6,s=(W-2*P-(cols-1)*G)/cols,rows=Math.ceil(n/cols),top=250,H=Math.round(top+rows*(s+G)+110),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),ff='-apple-system,"PingFang SC","Noto Sans CJK SC","Noto Sans SC",sans-serif';
+  x.fillStyle="#FBF7F4";x.fillRect(0,0,W,H);x.fillStyle="#1F1D33";x.font="800 120px "+ff;x.fillText(y,P-4,160);x.font="600 32px "+ff;x.fillStyle="#5D5A78";x.fillText(`${n} 张照片，${n} 个日子`,P,215);
+  for(let i=0;i<n;i++){const b=await decode(l[i].thumb);x.drawImage(b,P+(i%cols)*(s+G),top+Math.floor(i/cols)*(s+G),s,s);if(b.close)b.close()}
+  x.font="600 26px "+ff;x.fillStyle="#B83B72";x.fillText("密语相册",P,H-48);
+  const b=await jpg(c,.9);$("#toast").hidden=true;
+  /* 拼图花了时间，浏览器可能不让直接弹分享，所以再给一个按钮 */
+  const btn=$("#poster");btn.textContent="✅ 拼好了，点我存 / 分享";btn.classList.add("main");btn.onclick=()=>out(b,`密语相册-${y}.jpg`,y+" 年回顾")
+ }catch(e){toast("拼图失败："+(e&&e.message||e),6000)}}
+
+/* ---- 播放 ---- */
+let P=null;
+async function play(y){const l=ofYear(y);P={y,items:[{t:"a"},...l.map(v=>({t:"d",v})),{t:"z"}],i:-1,run:true,tm:0,tok:0,u:[],n:l.length,best:best(l),wl:null};$("#stage").innerHTML="";$("#play").hidden=false;document.body.style.overflow="hidden";$("#pM").textContent="";history.pushState({play:1},"");
+  try{P.wl=await navigator.wakeLock.request("screen")}catch(e){}step(1)}
+async function step(k){if(!P)return;const p=P,ni=p.i+k;if(ni<0)return;if(ni>=p.items.length)return closePlay();clearTimeout(p.tm);p.i=ni;const my=++p.tok,it=p.items[ni],el=document.createElement("div");el.className="s";let ms=2800;
+  if(it.t==="a")el.innerHTML=`<div class="big"><b>${p.y}</b>这一年，你留下了 ${p.n} 天</div>`;
+  else if(it.t==="z")el.innerHTML=`<div class="big">最长连续记了 ${p.best} 天<br>${p.y} 年，辛苦了</div>`;
+  else{const v=it.v,x=D(v.d),dt=`${x.getMonth()+1}月${x.getDate()}日 星期${WK[x.getDay()]}`;const r=v.has?await getDay(v.d):null;if(P!==p||my!==p.tok)return;
+    if(r&&r.img){const u=URL.createObjectURL(r.img);el.dataset.u=u;el.innerHTML=`<img class="bgi" src="${u}" alt=""><img class="fg" src="${u}" alt=""><div class="cap"><small>${dt}</small>${esc(v.text)}</div>`;try{await el.querySelector(".fg").decode()}catch(e){}if(P!==p||my!==p.tok){URL.revokeObjectURL(u);return}}
+    else el.innerHTML=`<div class="big q"><small style="font-size:14px;opacity:.8">${dt}</small>${esc(v.text)}</div>`;ms+=Math.min(3000,v.text.length*70)}
+  const old=[...$("#stage").children];$("#stage").append(el);void el.offsetWidth;el.classList.add("on");setTimeout(()=>old.forEach(o=>{if(o.dataset.u)URL.revokeObjectURL(o.dataset.u);o.remove()}),750);
+  $("#pb i").style.width=((ni+1)/p.items.length*100)+"%";p.ms=ms;if(p.run)p.tm=setTimeout(()=>step(1),ms)}
+function endPlay(){if(!P)return;clearTimeout(P.tm);if(P.wl)P.wl.release().catch(()=>{});P=null;$("#play").hidden=true;document.body.style.overflow="";$("#stage").querySelectorAll("[data-u]").forEach(o=>URL.revokeObjectURL(o.dataset.u));$("#stage").innerHTML=""}
+function closePlay(){if(P)history.back()}
+$("#px").onclick=closePlay;$("#pL").onclick=()=>step(-1);$("#pR").onclick=()=>step(1);
+$("#pM").onclick=()=>{if(!P)return;P.run=!P.run;$("#pM").textContent=P.run?"":"⏸";clearTimeout(P.tm);if(P.run)P.tm=setTimeout(()=>step(1),900)};
+addEventListener("keydown",e=>{if(!P)return;if(e.key==="Escape")closePlay();if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+
+/* ---- 备份：普通 zip（不压缩，照片本来就压过了） ---- */
+const CT=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return t})();
+const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+const te=new TextEncoder(),td=new TextDecoder();
+function zipper(){const parts=[],cen=[];let off=0,n=0;return{
+  add(name,buf,body){const nm=te.encode(name),c=crc(buf),h=new DataView(new ArrayBuffer(30)),z=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,buf.length,true);h.setUint32(22,buf.length,true);h.setUint16(26,nm.length,true);
+    z.setUint32(0,0x02014b50,true);z.setUint16(4,20,true);z.setUint16(6,20,true);z.setUint16(8,0x800,true);z.setUint16(14,33,true);z.setUint32(16,c,true);z.setUint32(20,buf.length,true);z.setUint32(24,buf.length,true);z.setUint16(28,nm.length,true);z.setUint32(42,off,true);
+    parts.push(h.buffer,nm,body||buf);cen.push(z.buffer,nm);off+=30+nm.length+buf.length;n++},
+  end(){const cs=cen.reduce((a,b)=>a+b.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cen,e.buffer],{type:"application/zip"})}}}
+async function unzip(f){const tl=Math.min(f.size,65557),tb=new Uint8Array(await f.slice(f.size-tl).arrayBuffer()),tv=new DataView(tb.buffer);let e=-1;for(let i=tl-22;i>=0;i--)if(tv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error("这不是有效的 zip");
+  const n=tv.getUint16(e+10,true),cs=tv.getUint32(e+12,true),co=tv.getUint32(e+16,true),cb=await f.slice(co,co+cs).arrayBuffer(),v=new DataView(cb),m=new Map();let p=0;
+  for(let i=0;i<n;i++){const method=v.getUint16(p+10,true),sz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);m.set(td.decode(new Uint8Array(cb,p+46,nl)),{method,sz,lo,crc:v.getUint32(p+16,true)});p+=46+nl+xl+cl}
+  return async name=>{const q=m.get(name);if(!q)return null;if(q.method)throw new Error("这个 zip 被重新压缩过，请用原本的备份文件");const h=new DataView(await f.slice(q.lo,q.lo+30).arrayBuffer()),s=q.lo+30+h.getUint16(26,true)+h.getUint16(28,true),b=new Uint8Array(await f.slice(s,s+q.sz).arrayBuffer());if(crc(b)!==q.crc)throw new Error("备份文件坏了："+name);return b}}
+let ready=null;
+$("#exp").onclick=async()=>{const B=$("#exp");
+  if(ready){const r=ready;if(await out(r.b,r.n,"密语相册备份")){ready=null;LS.set("miyu-bk",String(Date.now()));LS.set("miyu-dirty",String(Math.max(0,(+LS.get("miyu-dirty")||0)-r.dirty)));B.textContent="备份全部照片";drawSet();toast("备份交出去了，确认一下文件有存好")}return}
+  await saveText();if(!IDX.size)return toast("还没有东西可以备份");B.disabled=true;
+  try{const dirty=+LS.get("miyu-dirty")||0,z=zipper(),meta=[],ks=[...IDX.keys()].sort();
+    for(let i=0;i<ks.length;i++){B.textContent=`打包中 ${i+1}/${ks.length}`;const r=await getDay(ks[i]);if(!r)continue;meta.push({d:r.d,text:r.text||"",at:r.at,img:!!r.img});if(r.img)z.add(`photos/${r.d}.jpg`,new Uint8Array(await r.img.arrayBuffer()),r.img)}
+    z.add("miyu.json",te.encode(JSON.stringify({app:"miyu",v:1,days:meta},null,1)));ready={b:z.end(),n:`miyu-${today()}.zip`,dirty};B.textContent=`✅ 打包好了（${mb(ready.b.size)}），点我存`}
+  catch(e){B.textContent="备份全部照片";toast("打包失败："+(e&&e.message||e),7000)}B.disabled=false};
+$("#imp").onclick=()=>{$("#fImp").value="";$("#fImp").click()};
+$("#fImp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const B=$("#imp");B.disabled=true;let a=0,s=0;
+  try{const rdz=await unzip(f),j=await rdz("miyu.json");if(!j)throw new Error("这不是密语相册的备份");const M=JSON.parse(td.decode(j));if(M.app!=="miyu"||!Array.isArray(M.days))throw new Error("这不是密语相册的备份");
+    for(let i=0;i<M.days.length;i++){B.textContent=`还原中 ${i+1}/${M.days.length}`;const x=M.days[i];if(!x||!validDay(x.d))continue;const o=IDX.get(x.d);if(o&&(o.at||0)>=(x.at||0)){s++;continue}
+      let im=null,th=null;if(x.img){const b=await rdz(`photos/${x.d}.jpg`);if(!b)throw new Error("少了照片 "+x.d);im=new Blob([b],{type:"image/jpeg"});th=(await shrink(im)).thumb}
+      const r={d:x.d,text:String(x.text||"").slice(0,100),img:im,thumb:th,at:+x.at||Date.now()};await change(x.d,()=>r);IDX.set(x.d,slim(r));a++}
+    toast(`还原了 ${a} 天${s?`，跳过 ${s} 天（手机上的比较新或一样）`:""}`,5000)}
+  catch(err){toast((a?`还原了 ${a} 天后停住：`:"还原失败：")+(err&&err.message||err),7000)}
+  summary();ready=null;$("#exp").textContent="备份全部照片";B.disabled=false;B.textContent="从备份还原";drawSet()};
+const mb=n=>n<1e6?Math.max(n?1:0,Math.round(n/1e3))+" KB":(n/1e6).toFixed(1)+" MB";
+function drawSet(){$("#sN").textContent=IDX.size+" 天";$("#sZ").textContent=mb([...IDX.values()].reduce((a,v)=>a+v.size,0));const b=+LS.get("miyu-bk");$("#sB").textContent=b?iso(new Date(b)):"还没备份过"}
+$("#ibk").onclick=()=>{$("#bubk").hidden=!$("#bubk").hidden};
+$("#home").onclick=async()=>{await saveText();location.href="../"};
+
+/* ---- 导航 ---- */
+let view="day";
+function go(v,keep){if(v!=="day")saveText();if(v!=="set"&&ready){ready=null;$("#exp").textContent="备份全部照片"}view=v;["day","cal","year","set"].forEach(k=>$("#v-"+k).hidden=k!==v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(v==="day"&&!keep)showDay(cur);if(v==="cal"){ym=cur.slice(0,7);drawCal()}if(v==="year")drawYear();if(v==="set")drawSet()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=async()=>{await saveText();if(b.dataset.v==="day"&&view==="day")cur=today();go(b.dataset.v);scrollTo(0,0)});
+addEventListener("popstate",()=>endPlay());
+document.addEventListener("visibilitychange",()=>{if(document.hidden){saveText();return}const t=today();if(t!==lastToday){const was=lastToday;lastToday=t;summary();if(view==="day"&&cur===was)showDay(t)}});
+addEventListener("pagehide",saveText);
+function paint(){const dk=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();document.querySelector('meta[name="theme-color"]').content=dk}
+addEventListener("storage",e=>{if(e.key==="mm-theme"){const v=e.newValue;if(v==="dark"||v==="light")document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme;paint()}});
+paint();
+loadIdx().then(()=>go("day")).catch(e=>toast("打不开这台设备的储存（无痕模式会这样）："+(e&&e.message||e),15000));
+if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
