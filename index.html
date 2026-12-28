@@ -55,6 +55,14 @@ textarea::placeholder{color:var(--ink2);font-weight:400}
 .dy s{text-decoration:none;position:absolute;right:2px;bottom:1px;font-size:11px}
 .vo{display:flex;align-items:center;gap:8px;margin-top:10px}.vo .btn{flex:1}.vo p{flex:1;margin:0;font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}.vo p.bad{color:var(--warn)}
 .rec{width:12px;height:12px;border-radius:50%;background:#E0263C;flex:none;animation:bl 1.2s infinite}@keyframes bl{50%{opacity:.25}}
+body.locked .wrap,body.locked nav,body.locked #toast,body.locked #play{visibility:hidden}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(20px + env(safe-area-inset-top,0px)) 24px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto;text-align:center}
+#lock b{font-size:21px}#lock .big{font-size:44px;line-height:1}
+#lkD{display:flex;gap:14px;height:18px;align-items:center}#lkD i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink2)}#lkD i.on{background:var(--c);border-color:var(--c)}
+#lkM{min-height:22px;margin:0;font-size:14px;font-weight:600;color:var(--warn)}
+#lkP{display:grid;grid-template-columns:repeat(3,72px);gap:14px 20px}#lkP button{width:72px;height:72px;border:0;border-radius:50%;background:var(--paper);box-shadow:0 2px 10px var(--shade);font-size:27px;font-weight:600}
+#lkP button:active{background:var(--c);color:var(--on)}#lkP .fn{background:none;box-shadow:none;font-size:14px;color:var(--ink2)}
+#lock.shake #lkD{animation:shk .35s}@keyframes shk{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 .dy u{text-decoration:none;position:absolute;left:2px;top:1px;font-size:12px}
 .zg{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}.zg i{font-style:normal;font-size:28px}.zg span{flex:1;min-width:0}.zg small{color:var(--ink2);font-weight:600;font-size:13px}.zg b{display:block;margin-top:2px;font-size:15px;overflow-wrap:anywhere}
 .fi{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;height:48px;padding:0 14px;margin-top:8px}
@@ -170,6 +178,12 @@ nav button.on{color:var(--c)}nav button.on i{filter:none;opacity:1}
       <button class="btn main full" id="exp">备份全部照片</button>
       <button class="btn full" id="imp">从备份还原</button>
     </div>
+    <div class="card">
+      <h2>🔒 密码锁<button class="ib" id="ilk" aria-label="说明">i</button></h2>
+      <p class="bub" id="bulk" hidden>跟事后诸葛亮共用一组密码，只在那边设定、更换或关掉，这里会自动跟着变（其他设备要连上网同步一次）。切走或锁屏就马上上锁；拍照、选照片时不会锁。这是挡人偷看的锁，不是加密：懂电脑的人拿到你解锁的手机，还是有办法挖出资料。</p>
+      <p id="lkS" style="margin:0;font-size:14px;font-weight:600;line-height:1.6"></p>
+      <a class="btn full" href="../DecisionMaker/#backup">去事后诸葛亮设定 / 换密码</a><button class="btn full" id="lkNow">现在就上锁</button>
+    </div>
     <div class="card"><button class="btn full" id="home" style="margin:0">🏠 回总入口</button></div>
   </section>
 </div>
@@ -179,6 +193,11 @@ nav button.on{color:var(--c)}nav button.on i{filter:none;opacity:1}
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fGal" accept="image/*" hidden>
 <input type="file" id="fImp" accept=".zip,application/zip" hidden>
+<div id="lock" hidden role="dialog" aria-modal="true" aria-label="输入密码">
+  <span class="big" aria-hidden="true">🔒</span><b>输入密码</b><div id="lkD"></div><p id="lkM" role="alert"></p>
+  <div id="lkP"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button class="fn" id="lkB">指纹</button><button data-n="0">0</button><button class="fn" data-n="B" aria-label="删除">⌫</button></div>
+  <button class="del" id="lkF">忘记密码？</button><p id="lkH" hidden style="margin:0;max-width:320px;font-size:13px;line-height:1.6;color:var(--ink2)">密码跟事后诸葛亮同一组。真的忘了，就跟 Claude 说「帮我重设事后诸葛亮的密码」，照片和日记不会少。</p>
+</div>
 <div id="toast" role="status" hidden></div>
 <div id="play" hidden><div id="stage"></div><div id="pb"><i></i></div><button id="px" aria-label="关闭">✕</button><div id="pz"><button id="pL" aria-label="上一张"></button><button id="pM" aria-label="暂停或继续"></button><button id="pR" aria-label="下一张"></button></div></div>
 <script>
@@ -265,7 +284,7 @@ function bkWarn(){const n=+LS.get("miyu-dirty")||0,last=+LS.get("miyu-bk")||0,b=
 $("#txt").oninput=()=>{count();$("#saved").textContent="…";pendT={d:cur,v:$("#txt").value};clearTimeout(txtT);txtT=setTimeout(saveText,600)};
 $("#txt").onblur=saveText;
 $("#prev").onclick=()=>showDay(add(cur,-1));$("#next").onclick=()=>{if(cur<today())showDay(add(cur,1))};
-let pickFor=null;const pick=i=>{pickFor=cur;$(i).value="";$(i).click()};
+let pickFor=null;const pick=i=>{pickFor=cur;grace();$(i).value="";$(i).click()};
 $("#cam").onclick=()=>pick("#fCam");$("#gal").onclick=$("#pic").onclick=()=>pick("#fGal");
 const gotFile=e=>{const f=e.target.files[0];if(f)savePic(f,pickFor||cur)};
 async function savePic(f,d){toast("处理照片中…",20000);
@@ -275,11 +294,11 @@ $("#fCam").onchange=$("#fGal").onchange=gotFile;
 $("#del").onclick=async()=>{if(!confirm(LS.get("miyu-sync")?"删除这一天？其他设备也会一起删掉，找不回来。":"删除这一天的照片和文字？删了找不回来。"))return;pendT=null;clearTimeout(txtT);await patch(cur,{text:"",mood:"",img:null});toast("删掉了");showDay(cur)};
 
 /* ---- 事后诸葛亮：同一个网址，直接读它存在这台设备的资料（只读） ----
-   那边设了密码锁的话，这里不显示决定的标题。 */
+   那边设了密码锁的话，相册也会用同一组密码锁上，所以解开后可以直接显示标题。 */
 function zg(){let o=null;try{o=JSON.parse(LS.get("shzgl:v1"))}catch(e){}const by=new Map(),list=(o&&Array.isArray(o.decisions)?o.decisions:[]).filter(x=>x&&(x.status==="decided"||x.status==="ruled")&&x.final&&!isNaN(new Date(x.final.decidedAt))).map(x=>{
     const rv=(x.reviews||[]).filter(r=>r.done).sort((a,b)=>a.done.at<b.done.at?1:-1),rg=rv.find(r=>r.done.regret!=null);return{id:x.id,title:x.title,day:iso(new Date(x.final.decidedAt)),reviewed:rv.length>0,regret:rg?+rg.done.regret:null}});
-  list.forEach(x=>by.set(x.day,[...(by.get(x.day)||[]),x]));return{list,by,locked:!!(o&&o.settings&&o.settings.lock&&o.settings.lock.hash)}}
-function zgDay(d){const z=zg();$("#zgDay").innerHTML=(z.by.get(d)||[]).map(x=>`<a class="card zg" href="../DecisionMaker/#d-${encodeURIComponent(x.id)}"><i>🔮</i><span><small>这天封存了一个决定</small><b>${z.locked?"🔒 去事后诸葛亮看":esc(x.title)}</b></span><b>›</b></a>`).join("")}
+  list.forEach(x=>by.set(x.day,[...(by.get(x.day)||[]),x]));return{list,by}}
+function zgDay(d){const z=zg();$("#zgDay").innerHTML=(z.by.get(d)||[]).map(x=>`<a class="card zg" href="../DecisionMaker/#d-${encodeURIComponent(x.id)}"><i>🔮</i><span><small>这天封存了一个决定</small><b>${esc(x.title)}</b></span><b>›</b></a>`).join("")}
 function zgYear(y){const z=zg(),l=z.list.filter(x=>x.day.startsWith(y+"-")),rg=l.filter(x=>x.regret!=null);
   const pair=z.list.filter(x=>x.regret!=null&&IDX.get(x.day)&&IDX.get(x.day).mood);let h="";
   if(l.length)h+=`<div class="card"><h2>🔮 这一年的决定</h2><div class="nums"><div><b>${l.length}</b><small>个封存</small></div><div><b>${l.filter(x=>x.reviewed).length}</b><small>个复盘过</small></div><div><b>${rg.length?rg.filter(x=>x.regret>=6).length:"–"}</b><small>个后悔（6 分以上）</small></div></div></div>`;
@@ -390,7 +409,7 @@ $("#exp").onclick=async()=>{const B=$("#exp");
     for(let i=0;i<ks.length;i++){B.textContent=`打包中 ${i+1}/${ks.length}`;const r=norm(await getDay(ks[i]),ks[i]);if(isEmpty(r))continue;meta.push({d:r.d,text:r.text,mood:r.mood,at:r.at,tAt:r.tAt,mAt:r.mAt,pAt:r.pAt,img:!!r.img});if(r.img)z.add(`photos/${r.d}.jpg`,new Uint8Array(await r.img.arrayBuffer()),r.img)}
     z.add("miyu.json",te.encode(JSON.stringify({app:"miyu",v:1,days:meta},null,1)));ready={b:z.end(),n:`miyu-${today()}.zip`,dirty};B.textContent=`✅ 打包好了（${mb(ready.b.size)}），点我存`}
   catch(e){B.textContent="备份全部照片";toast("打包失败："+(e&&e.message||e),7000)}B.disabled=false};
-$("#imp").onclick=()=>{$("#fImp").value="";$("#fImp").click()};
+$("#imp").onclick=()=>{grace();$("#fImp").value="";$("#fImp").click()};
 $("#fImp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const B=$("#imp");B.disabled=true;let a=0,s=0;
   try{const rdz=await unzip(f),j=await rdz("miyu.json");if(!j)throw new Error("这不是密语相册的备份");const M=JSON.parse(td.decode(j));if(M.app!=="miyu"||!Array.isArray(M.days))throw new Error("这不是密语相册的备份");
     for(let i=0;i<M.days.length;i++){B.textContent=`还原中 ${i+1}/${M.days.length}`;const x=M.days[i];if(!x||!validDay(x.d))continue;const o=IDX.get(x.d);if(o&&(o.at||0)>=(x.at||0)){s++;continue}
@@ -403,7 +422,7 @@ $("#fImp").onchange=async e=>{const f=e.target.files[0];if(!f)return;const B=$("
   catch(err){toast((a?`还原了 ${a} 天后停住：`:"还原失败：")+(err&&err.message||err),7000)}
   summary();kick();ready=null;$("#exp").textContent="备份全部照片";B.disabled=false;B.textContent="从备份还原";drawSet()};
 const mb=n=>n<1e6?Math.max(n?1:0,Math.round(n/1e3))+" KB":(n/1e6).toFixed(1)+" MB";
-function drawSet(){$("#sN").textContent=IDX.size+" 天";$("#sZ").textContent=mb([...IDX.values()].reduce((a,v)=>a+v.size,0));const b=+LS.get("miyu-bk");$("#sB").textContent=b?iso(new Date(b)):"还没备份过";drawSync()}
+function drawSet(){$("#sN").textContent=IDX.size+" 天";$("#sZ").textContent=mb([...IDX.values()].reduce((a,v)=>a+v.size,0));const b=+LS.get("miyu-bk");$("#sB").textContent=b?iso(new Date(b)):"还没备份过";drawSync();drawLock()}
 $("#ibk").onclick=()=>{$("#bubk").hidden=!$("#bubk").hidden};
 $("#home").onclick=async()=>{await saveText();location.href="../"};
 
@@ -427,7 +446,7 @@ async function signedIn(u){const was=LS.get("miyu-uid");if(was&&was!==u.id&&META
   if(!syOn){syOn=true;try{SB.channel("miyu-"+UID).on("postgres_changes",{event:"*",schema:"public",table:"miyu_days",filter:"user_id=eq."+UID},()=>kick(1200)).subscribe()}catch(e){}
     addEventListener("online",()=>kick(300));setInterval(()=>{if(!document.hidden)kick(0)},120000)}
   await sync()}
-async function sync(){if(!UID)return;if(syBusy){syAgain=true;return}syBusy=true;syAgain=false;
+async function sync(){if(!UID)return;pullLock();if(syBusy){syAgain=true;return}syBusy=true;syAgain=false;
   try{const miss=await syncRun();LS.set("miyu-synced",String(Date.now()));setSy("ok",miss?`有 ${miss} 张照片在云端找不到，等有原图的那台设备打开就会补上`:"")}
   catch(e){const t=errT(e);setSy(/PGRST205|42P01|schema cache|does not exist|Bucket not found/i.test(t)?"nosql":!navigator.onLine||/Failed to fetch|NetworkError|Load failed/i.test(t)?"wait":"err",t)}
   syBusy=false;if(syAgain)kick(300)}
@@ -525,6 +544,52 @@ $("#voTest").onclick=async e=>{const b=e.currentTarget,s=$("#voS"),say=(t,c)=>{s
   try{await voCall("{}","application/json");say("✅ 可以用了，去「每天」按 🎤 用讲的。","ok")}catch(x){say(x.message,"warn")}b.disabled=false};
 voDraw();
 
+/* ---- 密码锁：跟事后诸葛亮同一组，这里只读不改 ----
+   来源有两个：同一台设备上诸葛亮存的 shzgl:v1，和自己同步时从云端抄回来的 miyu-lock，用比较新的那份。 */
+const ljs=(k,d)=>{try{const v=JSON.parse(LS.get(k));return v==null?d:v}catch(e){return d}};
+function lockCfg(){const o=ljs("shzgl:v1",null),m=ljs("miyu-lock",null),loc=o&&o.settings?o.settings.lock||null:undefined;let L;
+  if(loc===undefined)L=m&&m.lock;else if(!m)L=loc;else{const v=ljs("shzgl:ver",{})._settings;L=(ljs("shzgl:dirty",[]).includes("_settings")||(v&&Date.parse(v)>=Date.parse(m.u)))?loc:m.lock}
+  return L&&L.hash&&L.salt?L:null}
+let unlocked=false,lkBuf="",lkBusy=false,lkFail=0,openCbs=[],graceT=0;
+const locked=()=>!unlocked&&!!lockCfg();
+const whenOpen=f=>{if(locked())openCbs.push(f);else f()};
+const bioId=()=>LS.get("shzgl-bio");
+const ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),bb=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function lkHash(p,L){if(!L.len){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(L.salt+"|"+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);return bb(await crypto.subtle.deriveBits({name:"PBKDF2",salt:ub(L.salt),iterations:150000,hash:"SHA-256"},k,256))}
+function lkDraw(){const L=lockCfg(),n=L&&L.len||Math.max(4,lkBuf.length);$("#lkD").innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<lkBuf.length?"on":""}"></i>`).join("")}
+function lockShow(){if(!locked()||!$("#lock").hidden)return;lkBuf="";$("#lkM").textContent="";$("#lkH").hidden=true;const L=lockCfg(),b=$("#lkB");b.textContent=L.len?"指纹":"确定";b.style.visibility=!L.len||bioId()?"visible":"hidden";
+  document.body.classList.add("locked");$("#lock").hidden=false;if(document.activeElement)document.activeElement.blur();lkDraw();if(L.len&&bioId()&&!document.hidden)setTimeout(bioOpen,300)}
+function lockOpen(){unlocked=true;lkFail=0;LS.set("miyu-lkw","0");lkBuf="";$("#lock").hidden=true;document.body.classList.remove("locked");const c=openCbs;openCbs=[];c.forEach(f=>f())}
+function lkBad(t){$("#lkM").textContent=t;lkBuf="";lkDraw();const e=$("#lock");e.classList.add("shake");setTimeout(()=>e.classList.remove("shake"),400)}
+async function lkCheck(){const L=lockCfg();if(!L)return lockOpen();if(lkBusy)return;if(Date.now()<+LS.get("miyu-lkw"))return lkBad("错太多次了，等 30 秒再试");
+  lkBusy=true;let ok=false;try{ok=await lkHash(lkBuf,L)===L.hash}catch(e){}lkBusy=false;if(ok)return lockOpen();
+  if(++lkFail>=5){lkFail=0;LS.set("miyu-lkw",String(Date.now()+30000));return lkBad("错太多次了，等 30 秒再试")}lkBad("密码不对")}
+function lkKey(n){if(lkBusy)return;const L=lockCfg();if(!L)return lockOpen();if(n==="B")lkBuf=lkBuf.slice(0,-1);else if(lkBuf.length<(L.len||32))lkBuf+=n;$("#lkM").textContent="";lkDraw();if(L.len&&n!=="B"&&lkBuf.length===L.len)lkCheck()}
+let bioOn=false;
+async function bioOpen(){const id=bioId();if(!id||bioOn||!locked())return;bioOn=true;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:ub(id),transports:["internal"]}],userVerification:"required",timeout:60000}});lockOpen()}catch(e){if(!$("#lock").hidden)$("#lkM").textContent="指纹没成功，输入密码吧"}bioOn=false}
+$("#lkP").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="lkB"){const L=lockCfg();L&&L.len?bioOpen():lkCheck()}else lkKey(b.dataset.n)};
+$("#lkF").onclick=()=>{$("#lkH").hidden=!$("#lkH").hidden};
+addEventListener("keydown",e=>{if($("#lock").hidden)return;if(/^\d$/.test(e.key)){e.preventDefault();lkKey(e.key)}else if(e.key==="Backspace"){e.preventDefault();lkKey("B")}else if(e.key==="Enter"){e.preventDefault();if(lkBuf)lkCheck()}});
+/* 在两个 app 之间跳（同一个分页、15 秒内）不用再输一次 */
+function passGive(){const L=lockCfg();if(L&&unlocked)try{sessionStorage.setItem("wh-pass",JSON.stringify({t:Date.now(),h:L.hash}))}catch(e){}}
+function passTake(){try{const p=JSON.parse(sessionStorage.getItem("wh-pass"));sessionStorage.removeItem("wh-pass");const L=lockCfg();if(p&&L&&p.h===L.hash&&Math.abs(Date.now()-p.t)<15000)unlocked=true}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest('a[href*="DecisionMaker/"]'))passGive()});
+/* 拍照 / 选照片会把页面盖住，这时候不锁（最多 3 分钟） */
+const grace=()=>{graceT=Date.now()+180000};
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(Date.now()>graceT){unlocked=false;lockShow()}else graceHid=true}
+  else{if(graceHid&&Date.now()>graceT)unlocked=false;graceHid=false;graceT=0;if(locked()){if($("#lock").hidden)lockShow();else if(bioId()&&lockCfg().len)setTimeout(bioOpen,300)}}});
+let graceHid=false;
+["#fCam","#fGal","#fImp"].forEach(i=>["change","cancel"].forEach(t=>$(i).addEventListener(t,()=>{if(!document.hidden)graceT=0})));
+addEventListener("pageshow",e=>{if(e.persisted&&lockCfg()){unlocked=false;lockShow()}});
+$("#ilk").onclick=()=>{$("#bulk").hidden=!$("#bulk").hidden};
+$("#lkNow").onclick=()=>{unlocked=false;lockShow()};
+function drawLock(){const L=lockCfg();$("#lkS").textContent=L?"✅ 开着，跟事后诸葛亮同一组密码"+(bioId()?"，这台设备可以用指纹 / Face ID。":"。"):"还没设密码。去事后诸葛亮设一次，两边一起上锁。";$("#lkNow").hidden=!L}
+async function pullLock(){try{const r=await SB.from("decisions").select("updated_at,lock:data->lock").eq("id","_settings").maybeSingle();if(r.error||!r.data)return;const had=lockCfg();LS.set("miyu-lock",JSON.stringify({lock:r.data.lock||null,u:r.data.updated_at}));
+    const L=lockCfg();if(!had&&L&&!document.hidden)unlocked=true; /* 刚刚才设的密码：正在用就先别打断，切走再锁 */
+    if(!L&&!$("#lock").hidden)lockOpen();else if(L&&!$("#lock").hidden)lkDraw();if(view==="set")drawLock()}catch(e){}}
+passTake();lockShow();
+
 /* ---- 导航 ---- */
 let view="day";
 function go(v,keep){if(v!=="day")saveText();if(v!=="set"&&ready){ready=null;$("#exp").textContent="备份全部照片"}view=v;["day","cal","year","set"].forEach(k=>$("#v-"+k).hidden=k!==v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
@@ -538,7 +603,7 @@ addEventListener("storage",e=>{if(e.key==="mm-theme"){const v=e.newValue;if(v===
 paint();
 const fromHash=()=>{const h=location.hash.slice(1);if(!validDay(h)||h>today())return false;history.replaceState(null,"","./"+location.search);cur=h;return true};
 addEventListener("hashchange",async()=>{await saveText();if(fromHash())go("day")});
-loadIdx().then(()=>{fromHash();go("day");startSync();voRestore();return takeShare()}).catch(e=>toast("打不开这台设备的储存（无痕模式会这样）："+(e&&e.message||e),15000));
+loadIdx().then(()=>{fromHash();go("day");startSync();voRestore();whenOpen(takeShare)}).catch(e=>toast("打不开这台设备的储存（无痕模式会这样）："+(e&&e.message||e),15000));
 if("serviceWorker" in navigator&&isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
