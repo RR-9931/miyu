@@ -36,6 +36,7 @@ textarea::placeholder{color:var(--ink2);font-weight:400}
 .under{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px;padding:0 4px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .btn{border:0;border-radius:16px;min-height:48px;padding:10px 14px;font-weight:700;font-size:15px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink)}
+.rpg>div:last-child:nth-child(odd){grid-column:1/-1}.rpg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rpg>div{position:relative;background:var(--bg);border-radius:18px;padding:14px;min-width:0}.rpg i{position:absolute;right:12px;top:12px;font-style:normal;font-size:20px}.rpg b{display:block;font-size:26px;line-height:1.2;padding-right:28px;overflow-wrap:anywhere}.rpg em{font-style:normal;font-size:14px;margin-left:4px;color:var(--ink2)}.rpg small{display:block;font-size:14px;margin-top:3px}.rpg small.s{font-size:12px;color:var(--ink2)}
 .btn.main{background:var(--c);color:var(--on)}.btn.full{width:100%;margin-top:10px}
 .btn:active,.rd:active{transform:scale(.96)}.btn:disabled{opacity:.45}
 .moods{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}
@@ -428,14 +429,45 @@ let yr=+cur.slice(0,4);
 const ofYear=y=>[...IDX.values()].filter(v=>v.d.startsWith(y+"-")).sort((a,b)=>a.d<b.d?-1:1);
 const spread=(a,n)=>a.length<=n?a:Array.from({length:n},(_,i)=>a[Math.floor(i*a.length/n)]);
 function best(l){let b=0,c=0,p=null;l.forEach(v=>{c=p&&add(p,1)===v.d?c+1:1;p=v.d;b=Math.max(b,c)});return b}
+/* ---- 📜 年终成绩单：读这台设备上其他 app 的资料（同一个网址，只读）。没用到的 app 不显示 ---- */
+let rpMoney=false;
+function rpData(y){const Y=y+"-",inY=t=>t&&new Date(t).getFullYear()===+y,T=[],l=ofYear(y);
+  if(l.length){T.push({e:"📔",n:l.length,u:"天",t:"有记录",s:`最长连续 ${best(l)} 天`});const p=l.reduce((a,v)=>a+(v.has?1:0)+(v.more?v.more.length:0),0);if(p)T.push({e:"📷",n:p,u:"张",t:"留下的照片"});
+    const m=MOOD.map(([e,n])=>[e,n,l.filter(v=>v.mood===e).length]).sort((a,b)=>b[2]-a[2])[0];if(m[2])T.push({e:m[0],n:m[2],u:"天",t:`觉得${m[1]}`,s:"最常出现的心情"})}
+  try{const c=ljs("moneybook-cache-v1",null);if(c&&c.months){const sd=Math.min(31,Math.max(1,+(c.meta&&c.meta.monthStart)||1)),
+      pm=d=>{const[a,b,x]=d.split("-").map(Number);return sd>1&&x>=Math.min(sd,new Date(a,b,0).getDate())?iso(new Date(a,b,1)).slice(0,7):d.slice(0,7)},
+      tx=Object.values(c.months).flat().filter(t=>t&&t.date&&pm(t.date).startsWith(Y)&&t.date<=today()&&t.type!=="adjust"),ex=tx.filter(t=>t.type==="expense"),sum=ex.reduce((a,t)=>a+(+t.amount||0),0);
+    if(tx.length)T.push(rpMoney&&sum?{e:"💸",n:"RM "+Math.round(sum).toLocaleString("en-MY"),u:"",t:"花掉的钱",s:`记了 ${tx.length} 笔`,m:1}:{e:"💸",n:tx.length,u:"笔",t:"记了账",m:1})}}catch(e){}
+  const z=zg().list.filter(x=>x.day.startsWith(Y));if(z.length){const g=z.filter(x=>x.regret>=6).length;T.push({e:"🔮",n:z.length,u:"个",t:"封存的决定",s:z.some(x=>x.regret!=null)?(g?`后悔了 ${g} 个`:"目前没有后悔的"):""})}
+  try{const o=ljs("todo:v1",null),d=Object.values(o&&o.items||{}).filter(x=>x&&x.type==="task"&&x.kind!=="note"&&x.done&&inY(x.doneAt)).length;if(d)T.push({e:"✅",n:d,u:"件",t:"做完的待办"})}catch(e){}
+  try{let sec=0,all=ljs("sz.daysall",null);const loc={};Object.keys(localStorage).filter(k=>k.startsWith("sz.days.")).forEach(k=>{const v=ljs(k,{})||{};for(const d in v)loc[d]=(loc[d]||0)+(+v[d]||0)});
+    new Set([...Object.keys(all||{}),...Object.keys(loc)]).forEach(d=>{if(d.startsWith(Y))sec+=Math.max(+(all||{})[d]||0,loc[d]||0)});
+    const dn=(ljs("sz.lib",[])||[]).filter(b=>b&&b.status==="done"&&inY(b.doneAt)).length,h=sec/3600;
+    if(sec>=60)T.push(h>=1?{e:"📖",n:h>=10?Math.round(h):Math.round(h*10)/10,u:"小时",t:"泡在书里",s:dn?`读完 ${dn} 本`:""}:{e:"📖",n:Math.round(sec/60),u:"分钟",t:"泡在书里",s:dn?`读完 ${dn} 本`:""});else if(dn)T.push({e:"📖",n:dn,u:"本",t:"读完的书"})}catch(e){}
+  return T}
+function rpCard(y){const T=rpData(y);if(T.length<2)return"";
+  return `<div class="card" id="rp"><h2>📜 ${y} 年终成绩单</h2><div class="rpg">${T.map(x=>`<div><i>${x.e}</i><b>${esc(x.n)}${x.u?`<em>${x.u}</em>`:""}</b><small>${esc(x.t)}</small>${x.s?`<small class="s">${esc(x.s)}</small>`:""}</div>`).join("")}</div>
+   ${T.some(x=>x.m)?`<button class="btn full" id="rpM" aria-pressed="${rpMoney}">${rpMoney?"🙈 遮住花费":"👀 显示花费"}</button>`:""}<button class="btn main full" id="rpI">🖼️ 做成图片</button></div>`}
+function rpBind(){const m=$("#rpM"),b=$("#rpI");if(m)m.onclick=()=>{rpMoney=!rpMoney;$("#rp").outerHTML=rpCard(yr);rpBind()};if(b)b.onclick=()=>rpImage(yr,b)}
+async function rpImage(y,B){B.disabled=true;B.textContent="做图中…";try{
+  const T=rpData(y),ph=spread(ofYear(y).filter(v=>v.has),8),W=1080,P=64,G=24,cw=(W-2*P-G)/2,ch=250,ps=ph.length?(W-2*P-(8-1)*10)/8:0,top=310+(ph.length?ps+40:0),rows=Math.ceil(T.length/2),H=Math.round(top+rows*(ch+G)+90),c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d"),ff='-apple-system,"PingFang SC","Noto Sans CJK SC","Noto Sans SC",sans-serif',fit=(t,z,w,mx)=>{do x.font=w+" "+z+"px "+ff;while(x.measureText(t).width>mx&&--z>18)},rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  x.fillStyle="#FBF7F4";x.fillRect(0,0,W,H);x.fillStyle="#1F1D33";x.font="800 150px "+ff;x.fillText(y,P-6,190);x.fillStyle="#B83B72";x.font="700 44px "+ff;x.fillText("年终成绩单",P,262);
+  for(let i=0;i<ph.length;i++){const b=await decode(ph[i].thumb);x.save();rr(P+i*(ps+10),310,ps,ps,18);x.clip();x.drawImage(b,P+i*(ps+10),310,ps,ps);x.restore();if(b.close)b.close()}
+  T.forEach((t,i)=>{const last=i===T.length-1&&T.length%2===1,X=P+(i%2)*(cw+G),Y=top+Math.floor(i/2)*(ch+G),w=last?W-2*P:cw;x.fillStyle="#FFF";rr(X,Y,w,ch,36);x.fill();
+    x.fillStyle="#1F1D33";x.font="44px "+ff;x.textAlign="right";x.fillText(t.e,X+w-28,Y+66);x.textAlign="left";
+    const n=String(t.n);fit(n,84,800,w-190);x.fillText(n,X+32,Y+118);const nw=x.measureText(n).width;x.font="700 34px "+ff;x.fillStyle="#5D5A78";if(t.u)x.fillText(t.u,X+32+nw+10,Y+118);
+    x.fillStyle="#1F1D33";fit(t.t,34,700,w-60);x.fillText(t.t,X+32,Y+174);if(t.s){x.fillStyle="#5D5A78";fit(t.s,28,500,w-60);x.fillText(t.s,X+32,Y+214)}});
+  const b=await jpg(c,.92);B.disabled=false;B.textContent="✅ 做好了，点我存 / 分享";B.onclick=()=>out(b,`年终成绩单-${y}.jpg`,y+" 年终成绩单")
+ }catch(e){B.disabled=false;B.textContent="🖼️ 做成图片";toast("图片做不出来："+(e&&e.message||e),6000)}}
 function drawYear(){flush();const l=ofYear(yr),ph=l.filter(v=>v.has);$("#yT").textContent=yr+" 年";$("#yN").disabled=yr>=+today().slice(0,4);
-  if(!l.length){$("#yB").innerHTML='<div class="card" style="text-align:center;padding:44px 20px"><div style="font-size:46px">🎞️</div><b>这一年还是空的</b></div>'+zgYear(yr);return}
+  if(!l.length){$("#yB").innerHTML='<div class="card" style="text-align:center;padding:44px 20px"><div style="font-size:46px">🎞️</div><b>这一年还是空的</b></div>'+rpCard(yr)+zgYear(yr);rpBind();return}
   const mc=MOOD.map(([e,n])=>[e,n,l.filter(v=>v.mood===e).length]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2]);const mon=Array(12).fill(0);l.forEach(v=>mon[+v.d.slice(5,7)-1]++);const mx=Math.max(...mon),mos=spread(ph,12);
   $("#yB").innerHTML=`<div class="card"><button class="cover" id="go1" aria-label="播放 ${yr} 年回顾"><span class="mos">${mos.map(v=>`<img src="${url(v.thumb)}" alt="">`).join("")}</span><p>▶<small>播放 ${yr} 回顾</small></p></button>
    <div class="nums"><div><b>${l.length}</b><small>天有记录</small></div><div><b>${best(l)}</b><small>最长连续</small></div><div><b>${mon.indexOf(mx)+1}月</b><small>记得最勤</small></div></div>
    <div class="mb">${mon.map((n,i)=>`<div><i style="height:${Math.round(n/mx*62)}px"></i>${i+1}</div>`).join("")}</div>
    ${mc.length?`<div style="margin-top:16px">${mc.map(([e,n,c])=>`<div class="mr"><span>${e} ${n}</span><div><i style="width:${c/mc[0][2]*100}%"></i></div><span>${c} 天</span></div>`).join("")}</div>`:""}
-   <button class="btn full" id="poster"${ph.length?"":" disabled"}>🖼️ 拼成一张年度海报</button></div>`+zgYear(yr);
+   <button class="btn full" id="poster"${ph.length?"":" disabled"}>🖼️ 拼成一张年度海报</button></div>`+rpCard(yr)+zgYear(yr);rpBind();
   $("#go1").onclick=()=>play(l,yr,`这一年，你留下了 ${l.length} 天`,`最长连续记了 ${best(l)} 天<br>${yr} 年，辛苦了`,zg().list.filter(x=>x.day.startsWith(yr+"-")));$("#poster").onclick=()=>poster(yr)}
 $("#yP").onclick=()=>{yr--;drawYear()};$("#yN").onclick=()=>{yr++;drawYear()};
 
