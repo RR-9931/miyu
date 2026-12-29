@@ -13,6 +13,9 @@
 <meta name="apple-mobile-web-app-title" content="密语相册">
 <script>try{var t=localStorage.getItem("mm-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
+html,*{-webkit-tap-highlight-color:transparent}
+:focus:not(:focus-visible){outline:none}
+@media (hover:none),(pointer:coarse){:focus,:focus-visible{outline:none!important}}
 :root{--bg:#F3F1FB;--paper:#FFF;--ink:#1F1D33;--ink2:#5D5A78;--line:#E6E3F3;--shade:rgba(40,30,90,.08);--c:#B83B72;--on:#FFF;--ok:#14915F;--warn:#C2410C;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13121C;--paper:#1E1C2C;--ink:#F2F0FF;--ink2:#B4B0D0;--line:#2E2B44;--shade:rgba(0,0,0,.35);--c:#F48FB8;--on:#2A0F1C;--ok:#46D6A0;--warn:#FB923C;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#13121C;--paper:#1E1C2C;--ink:#F2F0FF;--ink2:#B4B0D0;--line:#2E2B44;--shade:rgba(0,0,0,.35);--c:#F48FB8;--on:#2A0F1C;--ok:#46D6A0;--warn:#FB923C;color-scheme:dark}
